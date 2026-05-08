@@ -39,7 +39,7 @@ Ce rapport couvre les conférences auxquelles j'ai assisté, mes analyses sur ch
 
 Disclaimer : le peu de vidéos que j'ai pu enregistrer sont **AMATEURES**, je ne suis ni réalisateur ni vidéaste. Il peut y avoir des bruits de fond/de moi qui tape sur le micro, et le cadrage n'est pas toujours optimal. Mais ça reste en 4k 60fps !!! 
 
-![Le lieu du GOSIM, Paris](../images/Place/20260506_090649.jpg)
+![Le lieu du GOSIM, Paris](../images/Place/HHuaelZbMAADPFK.jpg)
 
 ---
 
@@ -438,7 +438,7 @@ Du côté carrière :
 
 Merci à l'organisation du GOSIM pour l'accès, aux speakers qui ont pris le temps de discuter après leurs talks, à Mo Sadek pour sa disponibilité, et à Niko Matsakis pour avoir retardé sa sieste de cinq minutes.
 
-![Le GOSIM - entrée](../images/Place/20260506_090725.jpg)
+![Le GOSIM - entrée](../images/Place/20260506_090649.jpg)
 
 ---
 
