@@ -1,0 +1,398 @@
+[0.6s] Let's see how this works.
+[4.3s] Okay, we're going to use this. So, hello everybody. I'm here to talk to you about Symposium.
+[11.2s] Now, what is Symposium? So, Symposium is a set of extensions to the Rust toolchain.
+[18.4s] So, toolchain means like the compiler, basically the commands you run to build, deploy, and use
+[24.4s] Rust code. And these are extensions aimed at making that toolchain more usable by agents,
+[32.1s] right? And there's sort of one marquee feature that we're leading with, our minimum viable
+[36.8s] product, if you will. But we have a broader set of ideas. But the key thing we're doing right now
+[41.6s] is we're taking skills, MCP servers, other kinds of extensions, and installing them automatically
+[48.4s] based on what dependencies you're using. So, the idea is if you have a dependency on a library,
+[53.4s] that library can affect that dependency on a library.
+[54.4s] So, you can effectively teach your agent how to use it by vending a skill and so forth.
+[60.0s] Symposium is a member of the Rust Foundation Innovation Lab, which is an umbrella organization
+[66.0s] that's part of the Rust Foundation that hosts either promising or key projects across the
+[71.0s] Rust community. And you're probably wondering, okay, so why am I here talking about this?
+[80.6s] And in order to kind of explain how I see Symposium and
+[84.1s] why I'm here, I have to back up a little bit and give you some context, no pun intended.
+[91.6s] Let me start with who am I. So, I'm one of the lead designers of Rust. I've been working on Rust
+[97.6s] since 2011. I designed the borrow checker. I did other things around the way. But I'm also
+[104.6s] a senior principal engineer at Amazon, where I've had the privilege of watching Rust adoption grow.
+[112.1s] So, if you use AWS, if you use Amazon, if you use Amazon, if you use Amazon, if you use Amazon,
+[113.7s] if you use S3, EZ2, Lambda, you name it, you're using Rust services that are part of that
+[120.3s] implementation. And if you haven't heard of Rust at all, let me introduce it to you very briefly
+[128.0s] like this. It's a programming language that aims to be low-level enough to be used in a kernel or
+[136.1s] in an environment like that, but usable and high-level enough that you would want to use it to
+[141.9s] build an application. So, it's a programming language that aims to be low-level enough to be used in a kernel or in an environment like that, but usable and high-level enough that you would want to use it to build an application.
+[143.7s] Maybe a GUI, something else. And I mean that quite literally. So, low-level enough for a kernel.
+[149.9s] We recently had the exciting announcement that the Linux kernel has added its second-approved
+[154.3s] programming language ever, which is Rust. So, you can use C or Rust. You can't use C++.
+[161.9s] They weren't that extenuous. You can use C or Rust. That's pretty cool. Not just Linux, though. Microsoft
+[167.4s] is using Rust in their kernel. So, I mean that, you know, we're really seeing the Boundary
+[171.9s] Cloud foundational system starting to build on Rust and take advantage of its memory safety.
+[176.7s] But when I say high-level, you know, we also have cool Rust libraries like Ratatouille, which
+[182.7s] is a text user interface library. This is an oscilloscope running in a terminal using
+[188.7s] Ratatouille. So, these kind of things that are not like traditional low-level stuff, that's also
+[194.7s] being done in Rust and pretty cool. And I would say overall, Rust has kind of been on a roll over
+[201.4s] the last like five years. We've been sort of slowly growing and spreading, but there's been
+[205.8s] two main challenges for us. One is, hey, there's a lot of existing code. And when you're building on
+[212.3s] an existing foundational system, particularly one in C or C++, rewriting all that code is expensive
+[218.5s] and not really practical, and interop with other languages is hard and introduces weird asymmetries,
+[223.9s] and so, kind of finding your way in is challenging. And then, the other problem has been the learning
+[230.2s] curve. So, Rust has proven itself to be a very good example of that which we're seeing over the
+[231.4s] as a kind of complicated type system.
+[233.0s] That's how it's able to be low-level enough
+[235.8s] and usable enough at the same time.
+[237.8s] But it takes getting used to, right?
+[239.8s] And that kind of has led a lot of people,
+[242.3s] or leads a lot of people to try it,
+[244.3s] maybe say, hmm, this isn't for me,
+[246.1s] without ever really figuring out
+[247.4s] what it is that people like about it.
+[249.7s] But lately, this is looking a little different.
+[253.5s] We've got distinguished engineers at Microsoft
+[256.7s] saying things like, hey, maybe we can use
+[259.0s] an agentic system to rewrite a million lines of code
+[262.1s] in one month with one person.
+[264.5s] I don't know if it's gonna succeed, but it would be cool.
+[267.1s] And then you have people writing blog posts saying,
+[269.1s] I tried Rust and I found it kind of hard,
+[270.8s] but then I tried it again, and I used an agent,
+[273.4s] and it was able to teach me what I needed to know
+[276.0s] and get me going.
+[278.4s] And so, I think what we're seeing is a kind of big shift
+[282.3s] where when you're using a primarily
+[284.8s] agentic development workflow,
+[286.5s] you're writing less and less of the code by hand,
+[289.0s] and suddenly, where it used to be
+[291.8s] that the single biggest determining factor
+[294.8s] in how fast you could get something out there
+[297.9s] was basically the past, right?
+[300.3s] It used to be like, what code do you already have?
+[303.4s] What libraries do you need to reuse?
+[305.4s] And what skills do you already have?
+[307.3s] That's gonna determine how fast you go.
+[309.4s] But now, people are looking and thinking more
+[311.9s] about the future, right?
+[313.2s] About, hey, I can actually build things pretty fast,
+[315.6s] but I have to maintain it for a long time.
+[317.9s] And that's the problem.
+[318.8s] That's the problem.
+[318.9s] That's the problem.
+[319.0s] That's the bigger criteria,
+[320.2s] because the building is relatively easy,
+[321.7s] and the agent's gonna do a lot of the heavy lifting.
+[324.4s] And so, if you're a programming language
+[326.9s] that's been focused on how do we build a reliable system
+[330.3s] that'll be easy to maintain,
+[332.2s] you know, you're kinda like this.
+[333.4s] This is how I feel right now.
+[334.6s] You're like, yeah, this is looking pretty good for us.
+[336.4s] This is actually exactly what we want, right?
+[339.9s] We want people to be thinking about maintenance.
+[342.7s] Coding is free, and maintenance is not.
+[344.8s] That's where we're at.
+[346.5s] So, order one approximation with a very big
+[348.9s] constant.
+[349.9s] So, why are Rust and LLMs actually working well together?
+[355.3s] It comes down to kind of three things, right?
+[357.2s] The first is guardrails.
+[358.5s] The type system that is sort of can be difficult to learn
+[361.7s] also helps guide the agent to success.
+[364.0s] Don't take it from me.
+[365.3s] Take it from the co-founder and president of OpenAI
+[367.4s] who said Rust is the perfect language for agents.
+[370.4s] You know, I'm with you, Greg.
+[373.1s] The next one is that versatility being used
+[375.3s] across a wide range of applications.
+[377.9s] I mentioned text.
+[378.9s] 2E applications.
+[379.8s] Well, that link, that library, Ratatouille,
+[382.0s] that I mentioned, it was used by the Codex team
+[384.7s] when they decided to port from TypeScript and Ink
+[387.5s] into Rust and Ratatouille, so super cool.
+[390.4s] Efficiency matters.
+[391.8s] You know, it used to be, I'm probably dating myself,
+[394.1s] but it would be like, hey, let's use Ruby on Rails.
+[396.0s] We can get a website up and going really fast.
+[398.1s] Sure, it's inefficient, but who cares?
+[399.5s] We only have 10 users anyway.
+[401.5s] That made sense then, but now you can have the same equation
+[405.4s] except you can be writing it in Rust and get efficiency,
+[407.9s] so we're seeing a lot of rewrites saving money.
+[411.3s] Maybe not so much at first, but a lot of money
+[413.4s] as your service grows and you have more users.
+[416.6s] So these are all things that are making Rust popular
+[418.7s] with agentic development, but I think there's a fourth one
+[421.4s] that might be surprising, right?
+[423.2s] Which is our error messages.
+[426.0s] And the reason I say it might be surprising
+[427.7s] is I've been telling you, hey, the cool thing is
+[429.4s] you're not directly interfacing with the compiler anymore,
+[432.1s] so then why do you care how good our error messages are?
+[434.7s] You're not even looking at them.
+[436.4s] Well, Rust learned a lot.
+[437.9s] A long time ago, if we want people to learn how to use Rust,
+[441.4s] we have to meet them at the moment when they hit a problem
+[444.3s] and guide them to solve that problem.
+[446.8s] And the more help we can give them, the better.
+[449.9s] So when we give an error, we don't just say,
+[452.3s] there's a problem, like here, you gave the wrong argument
+[455.9s] to your function, or wrong type of argument.
+[458.6s] Instead, we give you the context that you would need
+[461.0s] to solve it, like here's the signature of that function.
+[464.3s] So this is what type is expected.
+[466.3s] And then we try, if we can, to give you a hint.
+[469.3s] What should you do to fix it?
+[470.6s] Here are some of the options.
+[472.5s] And that was useful for people, and it's just
+[474.9s] as useful for agents.
+[476.1s] They don't have to go waste time searching the code base,
+[478.9s] figuring out what the signature is.
+[480.6s] They have everything they need at hand.
+[481.9s] They can fix the problem.
+[482.9s] They can go on to the next thing.
+[486.6s] So OK, great.
+[488.0s] So I've just been telling you how great Rust is.
+[490.2s] That's nice.
+[490.7s] You can do all this today.
+[492.3s] Why am I here talking about symposium?
+[494.3s] Right?
+[495.3s] The answer is.
+[496.2s] I think it could be a lot better.
+[498.1s] Let me give you an example of a library,
+[500.8s] an example based on this library called Toasty.
+[504.1s] The Toasty is a new library.
+[505.6s] You can see here it was released in April,
+[508.4s] so about a month ago, by Karl Lerch, who's
+[510.8s] a friend of mine, who's a really well-known developer
+[514.4s] in the Rust community, sort of leads the Tokyo project.
+[517.9s] Toasty aims to make databases more accessible to Rust.
+[522.2s] And it's based on writing sort of standard Rust-type
+[524.6s] declarations for the data.
+[526.0s] But in your database, like here, a user record.
+[529.3s] And then you use these macros.
+[531.3s] So Rust has a lot of macros, code expansion capabilities,
+[534.8s] like decorators in Python, to say,
+[537.4s] this is going to be a model that appears in my database.
+[539.9s] And I can add some other metadata,
+[541.5s] like I have a unique email, which is a string, and so on.
+[546.6s] And then it's going to generate code
+[548.1s] that lets you work with the database
+[549.8s] in a really natural way, like I'm
+[551.9s] going to insert a record into my database.
+[554.6s] I'd sort of write it.
+[555.8s] I don't know if it was a struct.
+[557.1s] Or I can search across my database for all the users
+[560.3s] with a given email.
+[561.8s] And what's cool about this, not only that it's convenient
+[565.0s] and nice to use and the code kind of looks pretty,
+[567.0s] at least if you've got your Rust-flavored glasses on,
+[570.5s] but it shows off some of those things I was talking about.
+[573.9s] Like having a method like getByEmail
+[577.0s] means when you supply the wrong type of data as an email
+[581.8s] address, like you give a number or a regex or something,
+[584.7s] it won't compile.
+[585.8s] And the agent can fix it, instead of having a malformed
+[588.2s] SQL query that you don't find out about until later.
+[591.2s] And it's generating code exactly for these operations
+[594.0s] that you're doing.
+[594.7s] So it's efficient.
+[595.9s] Some of that work moves out of runtime into compile time.
+[599.1s] So this is all great.
+[601.2s] And you could use Toasty today.
+[603.5s] But there's only one catch.
+[605.1s] It came out in April.
+[606.7s] And if you ask Claude about it, Claude
+[609.1s] doesn't even know it exists.
+[610.5s] So I went two days ago as I was preparing this talk,
+[613.4s] somewhat last minute.
+[614.6s] And I asked Claude.
+[615.8s] What library do you recommend for working with SQL and Rust?
+[619.1s] And it gave me a bunch of great libraries.
+[620.8s] These are all excellent.
+[622.1s] But they are also not Toasty.
+[623.9s] And it didn't list Toasty anywhere.
+[626.1s] But then I said, OK, I'd like you
+[628.1s] to make me an executable.
+[629.2s] Actually, I misspelled it.
+[630.6s] That's OK.
+[631.4s] I'd like you to make me an executable using Toasty
+[634.1s] to do some database stuff.
+[636.0s] And Claude was like, OK, let me see.
+[638.6s] OK, then I waited for a while while I
+[640.5s] did a whole bunch of stuff.
+[641.7s] It's actually super impressive.
+[642.9s] It searched the internet.
+[644.0s] And we had like 26 blog posts.
+[645.8s] And blah, blah, blah, blah, blah, blah.
+[647.3s] I got really bored on the airplane.
+[649.3s] That probably used a lot of tokens.
+[650.9s] I don't know how many, because it won't tell me.
+[653.0s] And eventually, it did something that theoretically works.
+[656.2s] I didn't test it.
+[658.1s] Cool.
+[658.8s] That's super impressive.
+[660.6s] Also, first thing I noticed, it's using Toasty 0.3.
+[665.4s] But when I go to crates.io, Toasty is at 0.5.
+[669.1s] So now it's using some old version that
+[670.8s] was not the final state.
+[672.3s] That's not great.
+[673.6s] In fact, this kind of shows off the general
+[675.8s] problem.
+[676.3s] The genetic development is making the world go faster
+[678.7s] and faster and faster.
+[679.9s] And it's all gated on these training data
+[682.0s] that's like a snapshot of the internet six months ago, which
+[684.6s] is actually a pretty big difference sometimes
+[686.9s] between today.
+[688.4s] And there's an even more subtle thing.
+[690.6s] Some of you might have caught it.
+[692.4s] It's using Toasty 0.3.
+[694.8s] But also, it's using Rust 2021, three years old.
+[699.0s] Rust is now up to 2024.
+[701.1s] We release a new major what we call an edition every three
+[703.7s] years.
+[705.3s] Possibly more frequent.
+[706.4s] Anyway, that's a whole other story.
+[707.8s] So right now, every three years.
+[709.6s] And this is something I've seen many times.
+[713.2s] It makes sense when you think about it.
+[714.8s] Most of the Rust code out there is old, basically,
+[718.6s] and using old patterns.
+[720.1s] It's not using the new hotness, which is what you want to use.
+[723.1s] So that's kind of a problem.
+[725.4s] And what's most frustrating about it for me,
+[728.3s] as someone who works on the Rust compiler,
+[730.2s] the most frustrating thing about all of this
+[732.0s] is, basically, nobody asked me what kind of Rust code
+[735.3s] I'm going to use.
+[736.3s] I'm going to do a Cloud AutoWrite.
+[737.3s] I don't have any way to help you, when you're using Cloud Code,
+[741.5s] use the most recent best practices, the sort of best
+[744.8s] development.
+[745.8s] I have no influence on this at all.
+[747.4s] It's all up to the centralized vendors,
+[749.5s] like Andropic and OpenAI, to do a good job training
+[752.4s] their agent.
+[753.4s] Well, at least it was until Symposium.
+[757.2s] And that's what Symposium is trying to do,
+[759.4s] is build a tool chain that's targeting agents so that the Rust community,
+[764.4s] the Rust community, the Rust community, the Rust community,
+[765.3s] the central authors, people like me, but also the library authors
+[769.3s] and so on, can help make your agent really great.
+[772.3s] And so how do you use it?
+[774.3s] Well, it's easy.
+[776.3s] Cargo install Symposium.
+[778.3s] That sets up the basic tool chain for you.
+[780.3s] Cargo agents init.
+[782.3s] That lets you pick which agents you want to use.
+[784.3s] And then from that point, you're off to the races.
+[787.3s] We're going to configure hooks and other stuff behind the scenes.
+[790.3s] And that's going to do a couple things.
+[792.3s] First, it's going to give some general guidance,
+[794.3s] like, hey, by the way, you should use Rust 2024, not Rust 2021.
+[799.3s] You should use CargoBad.
+[800.3s] So you get the latest version of the crate,
+[802.3s] not some old one that you happen to remember from your training data.
+[806.3s] And then it lets people write skills.
+[811.3s] So if you don't know about skills, basically it's a markdown file
+[814.3s] with some metadata.
+[816.3s] What passes for abstraction in our crazy agentic day and age.
+[820.3s] But it's OK.
+[821.3s] It works, actually.
+[822.3s] It works really well.
+[823.3s] So one of the things we let you do is sort of add a little data.
+[826.3s] Like, this is a skill for the crate toasty.
+[828.3s] And Symposium, when we are activated, like when you type something to your agent,
+[833.3s] we're going to look and see and say, hey, what dependencies do you have?
+[837.3s] What skills should we make available?
+[839.3s] So when you add the toasty crate to your project,
+[841.3s] already Claude knows how to use it.
+[843.3s] It doesn't have to go search the internet and find random blog posts
+[846.3s] that may or may not be up to date.
+[848.3s] It finds the advice directly provided by the toasty authors
+[852.3s] of the crate best.
+[854.3s] It also gives some other useful APIs.
+[856.3s] And this is kind of my other point is we can start to grow the surface area
+[860.3s] to make our toolchains more agent accessible.
+[863.3s] So one thing that's really useful for an agent, actually for humans too,
+[867.3s] well, actually already if you're a human and you're using Rust Analyzer,
+[870.3s] you can jump directly in your IDE to the source of your dependencies
+[874.3s] and read what they do.
+[876.3s] That's really useful because docs are hit or miss.
+[879.3s] Sometimes you just want to see the code.
+[881.3s] Well, the agent can't really do that as easily.
+[883.3s] They're not using Rust Analyzer.
+[885.3s] But they can use this Tokyo or this crate info command,
+[888.3s] which they learn about from our general guidance.
+[890.3s] And we'll give them, hey, here's the source to the crate.
+[893.3s] Here's the exact version you're using, by the way,
+[895.3s] not some random version on the internet.
+[897.3s] And here's where you can find it.
+[899.3s] Now you can go grep it and use set and awk and all these cool 70s tools
+[902.3s] that are getting a resurgence to your heart's delight
+[905.3s] to figure out what's happening.
+[907.3s] So that's pretty cool.
+[909.3s] And I guess it fits into this bigger vision,
+[912.3s] which is that my real hope for Symposium
+[915.3s] is that we start to lean into the idea of an extensible community
+[921.3s] where everybody takes part in making your agents work well.
+[926.3s] And I think that's really worked well for Rust.
+[928.3s] We copied it from NPM.
+[930.3s] It's not a fresh idea.
+[932.3s] But it seems to be the trick from what I've seen from making great things
+[937.3s] is to let as many people as possible
+[939.3s] get involved.
+[941.3s] So there's a bit of a problem
+[944.3s] if you've used agents today.
+[946.3s] If you want to let people get involved,
+[948.3s] let's say I'm writing a library
+[949.3s] and I want to write some skills or other things
+[952.3s] to help crates use it.
+[954.3s] Well, today's world,
+[956.3s] obviously I'm going to want that to work for as many of my users as possible,
+[959.3s] whether they're using Codex or Codecode or Quen or whatever.
+[963.3s] Anyway, so the problem is that I can't do that today
+[967.3s] because everyone has their own little weird convention.
+[969.3s] Even things like agents.md,
+[971.3s] this one file that tells your agent where your code is,
+[974.3s] is not actually universally supported.
+[976.3s] As a side note, this is my favorite web page of all time.
+[979.3s] I don't know if you knew there was an agents.md web page,
+[982.3s] which puts it out like it's this huge standard
+[985.3s] that works across all these agents.
+[987.3s] It's just a file name.
+[989.3s] But it's a file name.
+[990.3s] It's important to have the right file name.
+[992.3s] So everyone should use it.
+[994.3s] Claude, I'm looking at you.
+[996.3s] And basically I'm saying to agent vendors
+[998.3s] and to those of us here,
+[1000.3s] that we need to build interoperable standards
+[1003.3s] so that we can centralize and have a flourishing ecosystem.
+[1007.3s] That's the whole idea.
+[1009.3s] So Symposium is doing its best to bridge that gap in the meantime.
+[1012.3s] So our model is that library create authors provide services
+[1015.3s] or extensions in a standard way.
+[1018.3s] Users pick the agent they want to use,
+[1020.3s] and Symposium bridges the gap.
+[1023.3s] We'll do things like convert between hook formats,
+[1025.3s] which are actually, each one is slightly different,
+[1027.3s] so that you don't have to deal with all that nonsense.
+[1030.3s] So that brings me to my conclusions.
+[1032.3s] Thank you for listening.
+[1034.3s] I guess I'll just say a couple main points.
+[1037.3s] If you want something to be amazing,
+[1039.3s] you want an ecosystem.
+[1041.3s] That's where it's at.
+[1042.3s] And we need to build one.
+[1044.3s] Symposium is looking to make Rust and LLMs amazing
+[1048.3s] based on up-to-date guidance, based on skills.
+[1052.3s] And finally, hey, give it a try.
+[1054.3s] If you're using Rust, it's just two commands.
+[1056.3s] Cargo install or cargo bin stall.
+[1058.3s] It's a little faster.
+[1059.3s] Symposium and then cargo agents init.
+[1062.3s] And you're all good to go.
+[1063.3s] Thanks a lot.
+[1064.3s] It's been a pleasure.

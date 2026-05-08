@@ -1,0 +1,221 @@
+[0.0s] I am Jérôme, which is an open-source robotic round machine, and I am here in Avila to work for Coring Robotics, which is now part of the UBS company.
+[11.0s] So I will give first a short introduction, and after we will start to discuss about the design choice we made to build this robotica.
+[34.0s] So this project began in early 2025, during a political crisis.
+[40.0s] This project began early 2025, during a political crisis.
+[41.0s] This project began early 2025, during a political crisis.
+[42.0s] So we decided to make the automation and we made the alteration that all high-performance robotic hands were very expensive,
+[55.0s] so there was also a lot of actuators embedded with the hand, and this is not what we want.
+[61.0s] We want something low cost with expressive and rasping capabilities,
+[68.0s] and we want all actuators inside the hand to be able to function.
+[70.0s] and we want all actuators inside the hand to be able to function.
+[71.0s] to put their hand in every arm to work.
+[75.2s] And especially for the U-shaped robots, we did that.
+[79.6s] So based on that observation, we remember a very impressive hand
+[85.6s] released by a South Korean lab, which is the HILDA hand.
+[91.3s] HILDA for Integrated Linkage Web Services.
+[95.1s] And this is a very impressive hand
+[98.3s] because they use a mechanism to actuate the fingers.
+[103.7s] And yes, I invite you to have a look on this hand
+[107.7s] because it's very impressive.
+[109.3s] This was one year ago, so since this time, a lot of amazing hands
+[113.4s] compared to a lot of other impressive hands
+[116.8s] when released too.
+[117.9s] But at this time, this was a very impressive one.
+[122.3s] This hand has an issue.
+[126.3s] It is very expensive.
+[128.3s] Because of the linear actuators used and custom mechanical parts
+[133.2s] used with CNC machines and also with custom PCBs.
+[137.7s] So we decided to keep this kind of hand, but simplify it.
+[145.7s] And all the key features we want drive almost all the technical choice we did.
+[151.5s] So we wanted low cost.
+[152.9s] OK, we used OVGRADE servo motors inside the hand with a fully triptychable,
+[158.1s] 3D printable part.
+[161.4s] We want it, obviously, able to grasp.
+[164.1s] So all the fingers have to have flexion extension motion
+[169.5s] and an opposable thumb to be able to pinch and .
+[175.2s] We also want it to be expressive.
+[177.9s] That's very important for us.
+[179.8s] So the adduction motion is very important to that.
+[185.0s] And we tried to design a friendly one.
+[188.1s] And to be easily acceptable by people.
+[193.2s] Other thing we want, it's standard.
+[195.9s] That means all the actuators are embedded in the, not in the wrist, not in the forearm.
+[201.8s] So the use of mechanism and under-actuated mechanism
+[206.9s] is a better match for that.
+[209.0s] And we also want it to be easy to build.
+[211.8s] That's the aim of ProvenSource.
+[213.4s] If you make something ProvenSource, we hope it's easy to build for everyone.
+[218.1s] And so we for the tendons and we use a very mechanical mix.
+[225.2s] So the result is here.
+[228.9s] So this is a four-finger hand with eight degrees of freedom.
+[235.1s] This is fully open source.
+[236.8s] This is quite lightweight.
+[239.0s] And the cost is very low because you can build it for yourself with $200.
+[246.1s] $200.
+[248.1s] So let me hold.
+[252.1s] Thank you.
+[253.1s] OK.
+[256.1s] Let me show Timo.
+[268.1s] So this is a pre-setting low.
+[271.1s] And you can see almost all the patterns.
+[276.1s] And she can do this.
+[278.1s] Oh.
+[279.1s] That's good.
+[280.1s] So again.
+[284.1s] So you see affection, expression of fingers.
+[287.1s] Addiction, addiction, which is very friendly one.
+[290.1s] And this is quite fast.
+[295.1s] Quite valuable.
+[297.1s] So.
+[298.1s] OK.
+[301.1s] Second part.
+[306.1s] This design was released on the GitHub repository on July 2025.
+[313.1s] This project is under Apache 2 license.
+[316.1s] So it's mechanical design .
+[323.1s] Everything is available on the repository.
+[326.1s] You can have the material, the 3D files, .
+[331.1s] You also have .
+[333.1s] If you want to .
+[334.1s] .
+[335.1s] And there is also basic software with demo site.
+[342.1s] And also an advanced demo with hand tracking capability.
+[347.1s] So since the release, we reached more than 2K stars.
+[352.1s] So the community is growing fast.
+[355.1s] And there is a strong community around this project.
+[359.1s] And some Chinese companies start to sell it.
+[364.1s] With kits available in the .
+[371.1s] I don't know how they do it like that.
+[376.1s] A few weeks ago, we released also a latest version.
+[378.1s] This is the latest version.
+[380.1s] Excuse me.
+[381.1s] Which answer to several issues of the original one.
+[386.1s] OK.
+[387.1s] Thank you.
+[388.1s] Thank you.
+[389.1s] Thank you.
+[390.1s] Thank you.
+[391.1s] Thank you.
+[392.1s] Thank you.
+[393.1s] Thank you.
+[394.1s] OK, so now we are talking about technical choices.
+[400.1s] Focus on the figure mechanism.
+[402.1s] The figure mechanism is only two phalanx.
+[406.1s] This is an underactuated mechanism.
+[409.1s] That means the two phalanx start linked together.
+[411.1s] And we cannot drive one phalanx without the other.
+[416.1s] We use the parallel mechanism to drive the flexion, extension, motion.
+[420.1s] And also the .
+[422.1s] action motion so that means when the post motor are running together in the same direction we
+[431.7s] will be able to perform the flexion and when they are running in opposite direction we will be able
+[437.5s] to make the perfection and we use the obituary servo with both jumps linkage this is a standard
+[446.3s] component and rigid links because we don't want to use a new tenure the fingers is designed as a
+[458.3s] rigid part like bones and but all of them which are covered by soft check which adds sort of
+[466.5s] conveyances one challenge for the design of this finger was the
+[476.1s] that
+[476.3s] we have and obviously we want to minimize the size to be able to put
+[491.8s] in the inside so we want the trigger i want to close quite completely almost
+[500.6s] 90 degrees for each segment and 20 degrees for the attitude so
+[505.7s] based on that we have a half turn available for the same ground which is a five millimeter length
+[513.6s] so it offers us a 10 millimeter for the whole displacement so this is quite detailed but we keep
+[523.5s] almost of this part of function for flexion extension and a few parts for the abduction
+[531.1s] so this was the main challenge from the design of the finger
+[535.7s] the hand design is very simple we use four high vertical
+[543.1s] fingers put together in the hand so three are fixed on the bound structural part and the thumb
+[549.6s] is fixed on the wrist structural part we keep a human size like
+[558.5s] we put the thumb in opposition with the finger fingers only index finger
+[565.1s] the indexing around it and we also cover all the auto mechanical parts this soft
+[572.5s] part which is better for grasping and complaint
+[580.1s] one of the channel to design the man was the number of fingers
+[584.7s] we put inside because one finger is not so wide but it's too wide
+[591.4s] to put four of them in the sense in the human life side so we decided to put only three the
+[600.2s] pinky one is missing um yes we produce a pinky one
+[613.3s] other challenge was to place locate the term in the position with the index finger
+[620.5s] so we
+[622.4s] use the abduction addiction motion available on the tongue to put it in front of the index finger
+[630.1s] when it's completely abduction to make a pinching ability and we also
+[640.5s] we we have the possibility to spread the tongue to offer more expressivity like tons of patterns
+[650.5s] so
+[651.4s] so the result is here already showing the demo i can rerun it so this is quite a very
+[665.0s] explicit hand a lot of patterns are possible and for sure they will be older in future
+[676.0s] we made some grasping tests also
+[681.4s] and through grasping tests um under directly on the richie 2 robot but also at night only
+[693.3s] so it can handle all sorts of templates
+[698.3s] tiny objects round object spherical object triangle and cannot be always used
+[706.0s] so
+[707.5s] so
+[708.0s] so
+[708.5s] so
+[709.0s] so
+[709.5s] so
+[710.0s] so
+[710.5s] so
+[711.9s] Like this
+[717.2s] can speak about the
+[722.1s] update and feedback
+[723.5s] So as i said before we got a strong community around this project a lot of people
+[728.4s] um
+[730.1s] by yourself so and then they add some uh features like a base to put and on the desk
+[739.6s] one guy
+[740.1s] I changed the servo motors to a cheaper one, and it's adding torque control, for example.
+[747.1s] Some guys also designed a wrist interface for the saw arm, to be able to use the hand on the saw arm, which is also an open source project from the UK.
+[760.1s] And also, more recently, it's an interface to drive each finger independently more easily.
+[770.1s] This hand is also used on several robotic hands, so the saw arm, as I've already said.
+[778.1s] This is mainly for a university or a maker's project.
+[783.1s] One guy did a full open source with 7 degrees of freedom arm, from scratch, and used the amazing hand, Remix.
+[795.1s] And even some companies started to put this hand on robots.
+[800.1s] On the commercial ground.
+[804.1s] We also noticed some interesting projects, research projects.
+[810.1s] So there was a university in Belgium, who had a tactile sensor inside the tips.
+[819.1s] So it's a very interesting project, because the tactile sensor is missing now in the museum.
+[827.1s] Also the MIT University.
+[830.1s] They used the hand to test their new ultrasound response.
+[838.1s] So they aimed to control the hand with the ultrasound response.
+[844.1s] And a very funny project, the last one.
+[847.1s] The thousand hand robot, from a Chinese university.
+[850.1s] So they put a lot of hands in the robot, to explore the interaction and communication with hands.
+[861.1s] We also got some feedback about this original version.
+[868.1s] So ok, this is truly amazing, this is easy to build, this is perfect for educational topics.
+[874.1s] But there is too much backlash in the fingers, to make precise and repetitive tasks.
+[882.1s] And the original hand was no back drivable.
+[886.1s] So it means you cannot move the fingers when it's power off.
+[890.1s] So this is mainly due to the motor used in the original version.
+[895.1s] Here is the enhanced version, and we changed the motors for better ones.
+[901.1s] And they offer full back drivability.
+[905.1s] Full back drivability as I need to.
+[908.1s] This is the motor.
+[911.1s] So you can move the finger by hand.
+[916.1s] Very easily.
+[918.1s] They offer also more torque and speed.
+[921.1s] So it's a good point too.
+[923.1s] They are more reliable, with less backlash inside.
+[927.1s] So for precise, precise tasks, it's better.
+[931.1s] And changing the cake, it's less noisy.
+[939.1s] Ok, price increased too.
+[942.1s] Because these new motors are more cost.
+[946.1s] But it still remains reasonable to do it yourself.
+[958.1s] I show you the live demo, but I also have some videos.
+[967.1s] The speed and the back drivability.
+[969.1s] We also made some one-throwing tests for the motor.
+[982.1s] Thanks to the up-ditching motion.
+[986.1s] And also a more friendly part.
+[989.1s] I tried to make it juggling.
+[992.1s] With a tiny o-clip.
+[995.1s] Cool.
+[997.1s] Ok.
+[998.1s] That's a video I will not try it in real life.
+[1001.1s] It doesn't work well.
+[1002.1s] Which then.
+[1007.1s] Thank-you.
+[1010.1s] And thank you.
+[1011.1s] Thank-you.
+[1012.1s] Thank-you.
+[1013.1s] Thank-you.
+[1014.1s] Thank-you.
+[1016.1s] Thank-you.
+[1018.1s] Thank-you.
+[1020.1s] Thank-you.
+[1021.1s] Thank-you.
+[1023.1s] Thank-you.
+[1024.1s] Thank-you.
+[1025.1s] Thank-you.
+[1026.1s] Thank-you.

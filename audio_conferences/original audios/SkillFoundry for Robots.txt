@@ -1,0 +1,694 @@
+[0.0s] Steps that up and we are trying to make interesting things in MWTDI.
+[8.0s] So today I will not share any demo.
+[12.0s] I want to share with you some interesting findings and some ideas you can reuse if you are building in MWTDI.
+[26.0s] So what is MWTDI?
+[30.0s] Three years ago I was a research engineer.
+[35.0s] I was in AI and vision.
+[41.0s] And we were doing a lot of image recognition,
+[49.0s] and now a lot of vision tasks
+[59.0s] are happening.
+[60.0s] These are now physical AI tasks.
+[64.0s] So you have object detection, tracking, segmentation, event detection, scene analysis,
+[71.0s] all that you can classify them as physical AI.
+[75.0s] But when we say embodied AI, it's a little bit different
+[80.0s] because the AI needs to be in a real robot,
+[86.0s] give consciousness about its position in the robot,
+[89.0s] and be able to act in the real world.
+[92.0s] So now, what's changed in AI for robotics,
+[96.0s] and why it's becoming so interesting right now?
+[99.0s] So we have Consolvers,
+[104.0s] and Consolvers is like the genesis of this evolution in AI,
+[112.0s] because it scales very well.
+[114.0s] It works with any kind of data,
+[118.0s] data of modality.
+[120.0s] So we use it for vision, image, language,
+[129.0s] and a lot of things.
+[131.0s] And in 2022, researchers from DeepMind
+[137.0s] tried to use Consolvers for robotic data.
+[140.0s] So we have Ghetto,
+[142.0s] and Ghetto was Consolvers' architecture,
+[145.0s] and it puts every kind of modality
+[147.0s] inside this network,
+[149.0s] and it worked a little bit.
+[152.0s] Then it was a generalized Consolvers,
+[155.0s] so it was not a VLA.
+[158.0s] Then we have this model, too, from DeepMind.
+[163.0s] It was PAM-E.
+[165.0s] PAM-E was not directly a robot control policies.
+[171.0s] It was a VLA.
+[173.0s] They thank you, the VLA,
+[175.0s] for embodying robotic tasks.
+[177.0s] So it was a modded, multimodal model.
+[183.0s] And then you have RT1.
+[185.0s] RT1 for robots, Consolvers.
+[189.0s] So it takes instruction,
+[191.0s] language instruction, image.
+[193.0s] We project everything in a latent space.
+[197.0s] We put everything in the Consolvers,
+[199.0s] and the output is robot action.
+[202.0s] Then we get RT2.
+[212.0s] And RT2 was the first VLA.
+[214.0s] So they really take a VLA,
+[216.0s] fetch in the VLA,
+[218.0s] and we obtain the first VLA.
+[221.0s] And this VLA was not open source.
+[224.0s] And a few months later,
+[226.0s] we have open VLA.
+[228.0s] And you can see the architecture of open VLA
+[230.0s] was very interesting.
+[232.0s] But at this step,
+[234.0s] the output was just one action.
+[237.0s] And the action was vectors.
+[241.0s] They quantized the vectors.
+[244.0s] So we take the dimension of each joint,
+[248.0s] for example.
+[249.0s] We had in LAMA-E,
+[252.0s] we had 256 special tokens.
+[257.0s] So they took the tokens,
+[262.0s] and they used it for the action.
+[280.0s] Okay.
+[281.0s] In the same time,
+[282.0s] Consolvers was one interesting thing
+[285.0s] in generative AI.
+[287.0s] And we also had diffusion.
+[289.0s] And diffusion is the way
+[291.0s] that the VLA was initially used
+[294.0s] in image generation.
+[295.0s] So you progressively add noise
+[298.0s] on your image,
+[300.0s] and you try to remove it.
+[305.0s] So we also use it for robotics.
+[308.0s] So you have architecture like
+[310.0s] diffusion policies.
+[312.0s] So it takes image,
+[314.0s] language,
+[315.0s] and the perception of the robots,
+[317.0s] the inputs.
+[318.0s] And we don't, we,
+[320.0s] we output action junk.
+[323.0s] And we use this action junk
+[325.0s] to control the robots.
+[331.0s] And then we go from diffusion
+[333.0s] to flow matching,
+[334.0s] because diffusion was very interesting,
+[336.0s] but we need a lot of,
+[338.0s] a lot of steps
+[340.0s] for denoising.
+[342.0s] So the idea behind flow matching
+[345.0s] is that what if we were able
+[348.0s] to learn a field,
+[350.0s] a vector field,
+[352.0s] to transport from noise
+[354.0s] to the destination,
+[356.0s] so to the action.
+[358.0s] So it worked very well,
+[360.0s] and it works for image generation.
+[362.0s] So we do it in,
+[364.0s] we have the path
+[366.0s] from the noise to the action,
+[368.0s] and it was very, very fast.
+[371.0s] So we use it,
+[372.0s] we also use it in robots,
+[374.0s] and it works,
+[376.0s] you don't see it in a lot of architecture.
+[380.0s] And now model VLA
+[383.0s] combine multiple idea
+[385.0s] from all of that.
+[386.0s] So in open VLA,
+[389.0s] for example,
+[391.0s] we have continuous action,
+[393.0s] we have parallel decoding,
+[394.0s] we use mean square error
+[396.0s] instead of,
+[397.0s] instead of for image,
+[398.0s] for example,
+[399.0s] and it worked very well.
+[401.0s] You have five model
+[402.0s] from physical intelligence.
+[404.0s] Five model,
+[405.0s] the architecture is VLA,
+[408.0s] and they also used
+[410.0s] tokenization,
+[413.0s] pre-training phase.
+[415.0s] So they made tokenization,
+[419.0s] they pre-trained the model,
+[421.0s] then we add the diffusion,
+[425.0s] the flow matching action SPL
+[428.0s] for action sampling.
+[430.0s] And you have roots from NVIDIA,
+[433.0s] roots is a little bit different
+[435.0s] because it's diffusion for swimmers,
+[437.0s] so it's VLA,
+[439.0s] it's alcohol,
+[440.0s] plus the diffusion for swimmers,
+[442.0s] the proprioception,
+[444.0s] and you have one,
+[445.0s] one interesting difference in roots.
+[448.0s] The proprioception is not
+[450.0s] the BLM input,
+[452.0s] it's the action SPL input.
+[455.0s] And we hope you have,
+[457.0s] you have interesting
+[460.0s] multimodal,
+[461.0s] fusion-like,
+[462.0s] adaptive layer normalization.
+[469.0s] And after the,
+[471.0s] after VLA,
+[473.0s] we have also
+[475.0s] skill-level abstraction,
+[477.0s] and skill-level abstraction starts
+[480.0s] also in 2022
+[482.0s] because you have model like
+[484.0s] and was not a VLA,
+[486.0s] it was a model
+[489.0s] and you use it
+[491.0s] to select different skills.
+[493.0s] And the last year we are,
+[495.0s] we are working on our,
+[497.0s] our architecture
+[498.0s] and we say,
+[499.0s] okay,
+[500.0s] what if it was,
+[501.0s] it was possible to not
+[503.0s] use only one end-to-end policies,
+[505.0s] but use,
+[507.0s] but having like a,
+[509.0s] like hierarchical architecture.
+[512.0s] So having like a judgeability
+[515.0s] or a frontier model,
+[517.0s] you give him tools like skill
+[519.0s] and he can,
+[520.0s] he can select different skill
+[522.0s] and orchestrate the skill
+[524.0s] to make any action.
+[526.0s] So when we start digging into that,
+[528.0s] this idea,
+[529.0s] we saw that
+[531.0s] it's,
+[532.0s] it was second idea.
+[534.0s] And this idea is also in,
+[536.0s] now in Gemini Robotics.
+[538.0s] So Gemini Robotics also
+[540.0s] the first version
+[542.0s] was a VLA
+[543.0s] and now they also,
+[545.0s] they are also,
+[546.0s] they are doing hierarchical architecture.
+[548.0s] So you have Gemini
+[550.0s] like planner
+[551.0s] and then Gemini will call
+[553.0s] the second model
+[555.0s] and the second model is the VLA.
+[558.0s] And now we have,
+[561.0s] we talked about fusion policy.
+[563.0s] And now what is very,
+[565.0s] very interesting right now
+[567.0s] is not VLA,
+[568.0s] it's not the reinforcement learning
+[571.0s] also is very interesting,
+[573.0s] but you have model
+[575.0s] using video generation
+[577.0s] as backbone.
+[579.0s] So instead of having a VLA,
+[582.0s] so the VLA is VLN
+[584.0s] plus action rate,
+[586.0s] they use video generation model
+[588.0s] like,
+[589.0s] like
+[591.0s] and
+[593.0s] and
+[594.0s] they add action rate
+[596.0s] and
+[597.0s] and it work better
+[599.0s] because it's
+[600.0s] faster during training,
+[602.0s] faster during training
+[603.0s] and it work because
+[605.0s] VLA
+[606.0s] don't have any
+[608.0s] implicit
+[609.0s] .
+[610.0s] But video generation,
+[612.0s] if we can generate video
+[614.0s] with
+[616.0s] consistent
+[618.0s] physics,
+[619.0s] it's like,
+[620.0s] we can say that
+[621.0s] the model have
+[622.0s] like,
+[623.0s] like
+[624.0s] implicit
+[625.0s] physical operations.
+[626.0s] So it's maybe the reason
+[628.0s] it work very well.
+[629.0s] And,
+[630.0s] and actually,
+[631.0s] we have model like
+[632.0s] Cosmos Policy
+[633.0s] from NVIDIA
+[635.0s] have the best score
+[637.0s] in Ibero,
+[638.0s] I think.
+[639.0s] And you have a lot of
+[641.0s] debate about
+[642.0s] what model,
+[643.0s] what model like
+[644.0s] Chipper,
+[645.0s] Chipper from Yalokian
+[646.0s] for
+[647.0s] for presentation learning
+[649.0s] and
+[650.0s] and we talk a little bit about
+[652.0s] what model.
+[653.0s] So,
+[654.0s] I say
+[655.0s] in your VLA,
+[656.0s] you have now
+[657.0s] video generation model
+[658.0s] will do very well.
+[659.0s] If you,
+[660.0s] you are
+[661.0s] interested by
+[662.0s] by this topic,
+[663.0s] you should
+[664.0s] dig into
+[665.0s] DIT
+[666.0s] for DIT.
+[667.0s] This architecture is for
+[668.0s] for DIT
+[669.0s] for DIT
+[670.0s] and
+[671.0s] they use
+[672.0s] instead of
+[673.0s] using the
+[674.0s] video generation model
+[675.0s] then
+[676.0s] then take
+[677.0s] the final
+[678.0s] latent
+[679.0s] latent
+[680.0s] latent
+[681.0s] features
+[682.0s] for
+[683.0s] generate the action.
+[684.0s] They,
+[685.0s] they don't do that.
+[686.0s] They use
+[687.0s] they use
+[688.0s] feature
+[689.0s] at
+[690.0s] precise
+[691.0s] time step
+[692.0s] at
+[693.0s] very
+[694.0s] at fixed
+[695.0s] layers
+[696.0s] inside the first
+[697.0s] consumers
+[698.0s] and they use it
+[699.0s] with the
+[700.0s] the action
+[701.0s] the noisy
+[702.0s] action tokens
+[703.0s] and another
+[704.0s] another diffusion
+[705.0s] consumers
+[706.0s] output the action.
+[707.0s] So,
+[708.0s] this kind of
+[709.0s] architecture
+[710.0s] emerging
+[711.0s] right now
+[712.0s] and
+[713.0s] you,
+[714.0s] you also have
+[715.0s] Dream Zero
+[716.0s] for NVIDIA
+[717.0s] and Dream Zero
+[718.0s] is very impressive
+[719.0s] you can check
+[720.0s] in the
+[721.0s] in YouTube
+[722.0s] you will see
+[723.0s] a lot of demo
+[724.0s] because
+[725.0s] Dream Zero
+[726.0s] have
+[727.0s] incredible
+[728.0s] general
+[729.0s] generalization
+[730.0s] capability
+[735.0s] and
+[736.0s] we also have
+[738.0s] LeapSpot
+[739.0s] we also have
+[740.0s] local
+[741.0s] local
+[742.0s] standard
+[743.0s] legal
+[744.0s] and
+[745.0s] program
+[746.0s] número
+[747.0s] so
+[748.0s] brother
+[749.0s] brother
+[750.0s] brother
+[751.0s] right
+[752.0s] so
+[755.0s] all
+[756.0s] is
+[757.0s] very
+[758.0s] Nous
+[759.0s] thank
+[760.0s] to
+[761.0s] too
+[762.0s] long
+[763.0s] Thank Tom
+[764.0s] this
+[765.0s] technical
+[766.0s] a
+[766.2s] my
+[766.7s] more
+[766.9s] so
+[767.0s] in whereas
+[767.0s] a persevering
+[767.0s] We also have GFUO thanks to DIPSEC because DIPSEC released GFUO two years ago in DIPSEC
+[776.0s] and then they used it in DIPSEC-A1 and now you have GFUO.
+[783.0s] I think a lot of other frontier labs use GFUO for test scaling base and also we use it in robotics.
+[793.0s] And we also have a repository with POTM rewards.
+[797.0s] We have now in test time scaling, we put agents in some box and since we have,
+[808.0s] we can, when we are doing coding for example, we can use, we need to test and we can use it as rewards for the agent.
+[817.0s] So we put agent, coding agent in the some box and we work until it works
+[822.0s] and we can load it.
+[823.0s] So we learn like that with reinforcement learning.
+[826.0s] And we also using reinforcement learning for memory because today we need memory in large equipment or coding agents.
+[837.0s] But memory is actually used in the RDS around the agents.
+[846.0s] But you have emerging work for memory using reinforcement learning.
+[852.0s] So it's very useful.
+[853.0s] In robotics, LL is very bad and it's still an interesting way to discover very interesting policy or strategy
+[864.0s] because you have a lot of bias in imitation learning.
+[867.0s] When you are doing imitation learning with human, human will always choose the most simple path
+[874.0s] but you have a lot of different path.
+[876.0s] So it will introduce a lot of bias in the data set.
+[881.0s] So,
+[882.0s] in reinforcement learning you have your environment, your rewards, your attempts, your policy and again and again.
+[893.0s] So what I want to tell you with reinforcement learning.
+[898.0s] Another way to use reinforcement learning in robotics is for high frequency policies.
+[909.0s] And reinforcement learning,
+[911.0s] we work very well for locomotion policy.
+[915.0s] And in previous presentation,
+[918.0s] we say that we use real simulation because of the sim to real gaps.
+[924.0s] But today we have a lot of very, very powerful methods to close this gap.
+[931.0s] And I think the gap is almost, is completely closed.
+[935.0s] Why?
+[936.0s] Because we don't be rigid teacher.
+[939.0s] And by doing this simulation with the students,
+[943.0s] we can have very strong policy.
+[945.0s] And with basic domain randomization,
+[948.0s] we can completely close this gap.
+[950.0s] So this,
+[951.0s] this is the architecture or the method used in the V1,
+[956.0s] V1 paper from Nvidia.
+[958.0s] And they show,
+[959.0s] they show that they can do one shot sim to real.
+[964.0s] So one shot.
+[965.0s] You try the simulation and it works directly in real.
+[968.0s] And this paper is very,
+[973.0s] very,
+[974.0s] very interesting.
+[975.0s] It's my,
+[977.0s] the one I,
+[978.0s] I prefer the most about the post-atlantic.
+[981.0s] It look,
+[982.0s] it look very simple because they say,
+[984.0s] okay,
+[985.0s] normal,
+[986.0s] we train,
+[987.0s] you are going to open the door.
+[988.0s] But in this paper they show a lot of interesting thing.
+[992.0s] Like they use data acquisition.
+[995.0s] Because it's,
+[997.0s] it's vision,
+[998.0s] vision to motor.
+[999.0s] So it's RGB camera and motor directly without any data.
+[1006.0s] So it's,
+[1007.0s] it's completely in simulation.
+[1008.0s] You put the robot in simulation.
+[1010.0s] And they did,
+[1011.0s] they did massive domain randomization.
+[1014.0s] But you have a problem when we are,
+[1016.0s] we,
+[1017.0s] we use this kind of method.
+[1019.0s] Because between the,
+[1021.0s] the teacher and the student,
+[1023.0s] you have a,
+[1024.0s] what we call a distribution shift.
+[1027.0s] So to close these gaps of distribution shift,
+[1031.0s] they use gear pivot to move fast.
+[1034.0s] Because they have a lot of computers.
+[1036.0s] So,
+[1037.0s] first phase,
+[1039.0s] we train privileged teacher because we are in simulation.
+[1042.0s] We know,
+[1043.0s] we have a lot of different information about the simulation.
+[1047.0s] I don't give to my,
+[1048.0s] my teacher the position of the door,
+[1051.0s] the,
+[1052.0s] the transformation between the,
+[1054.0s] the hand frame and the door frame.
+[1056.0s] And I,
+[1057.0s] I give to the teacher a lot of information.
+[1059.0s] And then my student have only camera,
+[1063.0s] the vision,
+[1064.0s] and the,
+[1065.0s] and the action.
+[1066.0s] So I will,
+[1067.0s] they,
+[1068.0s] they compress the knowledge inside the,
+[1071.0s] the teacher.
+[1072.0s] But you have a,
+[1073.0s] a problem.
+[1074.0s] The teacher,
+[1075.0s] sometimes,
+[1076.0s] sometimes the teacher can know the,
+[1080.0s] the,
+[1081.0s] the best action.
+[1082.0s] But the,
+[1083.0s] the students cannot see it.
+[1085.0s] So,
+[1086.0s] I call it,
+[1087.0s] I call it the Doorman Paradox.
+[1089.0s] Because in this example,
+[1090.0s] for example,
+[1091.0s] you have,
+[1092.0s] I have the door.
+[1093.0s] The teacher know the position of the door.
+[1095.0s] But the student have only his camera.
+[1099.0s] So if the student is too close to the door,
+[1103.0s] the student cannot see the handle.
+[1105.0s] But the teacher know the position.
+[1107.0s] So it will not work in reality.
+[1110.0s] So by using GFU,
+[1112.0s] the,
+[1113.0s] for,
+[1114.0s] with 64,
+[1115.0s] GFU,
+[1116.0s] for 12 hour,
+[1117.0s] they close this gap.
+[1118.0s] And the student was able to learn,
+[1119.0s] to step back,
+[1120.0s] and to see the position of the,
+[1121.0s] the handle,
+[1122.0s] and open the door.
+[1123.0s] And,
+[1124.0s] about,
+[1125.0s] Seed to Real,
+[1126.0s] we have a lot of interesting work for Amazon Research.
+[1127.0s] Last year,
+[1128.0s] they showed Omni Retarget.
+[1129.0s] And Omni Retarget 2 is Seed to Real,
+[1130.0s] not one shot,
+[1131.0s] but very,
+[1132.0s] very,
+[1133.0s] very,
+[1134.0s] very,
+[1135.0s] very,
+[1136.0s] very,
+[1137.0s] very,
+[1138.0s] very,
+[1139.0s] very,
+[1140.0s] very,
+[1141.0s] very,
+[1142.0s] very,
+[1143.0s] very,
+[1144.0s] very,
+[1145.0s] very,
+[1146.0s] very,
+[1147.0s] very few shots.
+[1148.0s] Few shots because sometimes the,
+[1149.0s] unitry human robot,
+[1150.0s] you have,
+[1151.0s] you don't have the right parameters of the,
+[1152.0s] the chalk,
+[1153.0s] for example.
+[1154.0s] They,
+[1155.0s] they,
+[1156.0s] they,
+[1157.0s] they say,
+[1158.0s] okay,
+[1159.0s] the dark is a...
+[1160.0s] I don't know,
+[1161.0s] 15 Newton.
+[1162.0s] But it's not real.
+[1165.0s] In the,
+[1166.0s] in reality.
+[1167.0s] So you need to do a few,
+[1168.0s] a few path between Seed and,
+[1169.0s] and reality.
+[1170.0s] But now,
+[1171.0s] with Dommet guaranteed,
+[1172.0s] with compute,
+[1173.0s] we don't make the robot.
+[1174.0s] That's why we take,
+[1175.0s] simulation so counting that the simulation the reality is like just one
+[1183.3s] distribution of what the agency simulation so we will become a little
+[1190.1s] bit make a messy modernization the agent will see so much thing so much different
+[1196.3s] reality reality is just so in the PHP paper they show how to manage the
+[1207.8s] change from skin to make a bathroom and it's very very interesting and the
+[1214.6s] simulation because again the body labs we've done this what I say so reality
+[1222.0s] become what separate inside the distribution the agent already survived
+[1225.6s] so
+[1226.3s] , we can organize the friction, the gravity, the lighting, even the motor's airwaves
+[1234.3s] and fast learning can also be used with generated AI by another way
+[1243.9s] two years ago I was working on Eureka we tried in my previous company Eureka
+[1250.6s] what is Eureka? Eureka is a framework when they use
+[1255.4s] chatty bits
+[1256.2s] chatty bits
+[1256.3s] chatty bits
+[1256.3s] chatty bits as rewards engineers so you have your your
+[1261.7s] environment you have your code your code environment the task description and
+[1266.4s] at each iteration you give all that to your coding agent and chatty bits was very good at that
+[1275.4s] they come with very interesting rewards so you make a lot of iterations you propose different kind of rewards we train the
+[1286.3s] model we give him the feedback and it.
+[1287.3s] So
+[1303.5s] Pros,
+[1304.3s] and.
+[1304.8s] was working very well,
+[1306.4s] But Eureka don't using vision Rekhaa it was just was go and feedback in the quality,
+[1313.0s] but today my cuisine agent and vision,
+[1315.3s] mobility.
+[1316.1s] My visual ability.
+[1316.2s] My stupidity cut off in my?
+[1316.2s] my coding agents don't code so the question is what if the coding agent can not only
+[1324.0s] see the feedback of the reward but also make the training propose the training
+[1330.9s] monitor the training my coding agent could be the planner in the robot and this is how
+[1338.5s] the idea of skill boundary style so it's not only the metric feedback but it's the embodied
+[1347.7s] rollout feedback so the we have the robot product view we have the same view we have the profile
+[1356.7s] section and the rollout analysis is like i have my computer my coding agent is coding with me
+[1365.3s] on the project i say okay now i want to
+[1368.5s] make uh improve my locomotion my locomotion skill i want to train the skill that i call
+[1374.8s] which object so if i see this object and i want to reach it the planner will call which this object
+[1384.5s] and the robot will work we work to the object i want to train this case i have the locomotion
+[1391.0s] policy so how can i do that okay i have an idea we will train with reinforcement learning
+[1397.8s] and the idea
+[1398.5s] agent will train itself load training monitor training iterate change parameter like a research
+[1405.6s] engineer so it's like autonomous research for research for reinforcement learning training
+[1411.2s] like uh unlike eureka that you use only the reward we don't train we can work on the reward
+[1418.8s] and once the training is finished then we have our policy the same agent will go inside your robot
+[1429.5s] and he will try the robot we try the robot he have is the feedback of using this policy
+[1437.9s] you have the point of view uh the point of view feedback it's also when when the agent was trying
+[1448.0s] the policy we used a standard camera to record the video so we have a video of the rollout we have the
+[1458.4s] point of view experience you have feedback and all of that in the skill folder so
+[1468.3s] so the same model can write the code or the experience watch the robot and decide
+[1472.9s] the next iteration so i say okay now i want to put you from the simulation
+[1478.8s] to the physical robot so your mission is to evolve to train all skills you need in real world
+[1488.8s] so not don't just trained one skill i will give you
+[1493.2s] memory system so we build a memory artist a wonderful coding agent so we don't
+[1499.7s] run experiments deploy the policy start let me listen and memory and iterate
+[1509.7s] so the robot isie
+[1518.4s] autonomous research, autonomous skill research for evolution.
+[1522.4s] It's evolution because the planner wants to use the skill in reality.
+[1530.4s] So it's easy, we run, we watch, we improve.
+[1535.4s] We give agent tasks that are not solved yet.
+[1538.4s] So I give very complicated tasks to the robot,
+[1543.4s] and I say, OK, now find a way, train the skill, and evolve.
+[1547.4s] And the skill should be autonomous to other skills.
+[1551.4s] So if you have both positions, both position skills,
+[1556.4s] we don't train a policy to move to a precise object, for example.
+[1563.4s] And in some iteration, I say, OK, we will open the door,
+[1567.4s] and the agent can start training a policy to move to the door.
+[1572.4s] See, no, we don't need this policy, we need autonomous policy.
+[1577.4s] So this is the issue of skill foundry.
+[1584.4s] You can see you have your coding session,
+[1588.4s] you have your coding agent,
+[1590.4s] you build a memory for different iterations.
+[1595.4s] So we experiment, we work training parameter, curriculum learning,
+[1599.4s] we deploy the training skill in the robot in simulation.
+[1604.4s] With massive domain nominations,
+[1607.4s] it is possible to react later.
+[1609.4s] And then, we deploy a skill,
+[1612.4s] the same coding agent uses that skill for a real experience.
+[1618.4s] So you can see a unit tree, a general point of view in simulation,
+[1623.4s] trying to do something.
+[1625.4s] Say, OK, I cannot do this yet,
+[1627.4s] so I need to change my strategy and train again.
+[1630.4s] So, coming back inside the coding environment, and again and again.
+[1637.4s] So, this slide is to show the difference between Eureka and skill foundry.
+[1646.4s] So, Eureka optimizes rewards,
+[1648.4s] and skill foundry optimizes robotic skill acquisition.
+[1661.4s] So, the planner drives the robot
+[1664.4s] through the training policies,
+[1666.4s] the training policy skill,
+[1668.4s] then learn from the world out there,
+[1670.4s] and again and again.
+[1674.4s] So, you have skills, library like that.
+[1678.4s] Actually, we have off-the-position.
+[1680.4s] Off-the-position is very interesting,
+[1682.4s] because it is going to work without any SLAM.
+[1686.4s] Because in the beginning, we tried to have SLAM,
+[1690.4s] simultaneous mapping and localization.
+[1694.4s] Then we got projects,
+[1695.4s] and having two-day maps,
+[1697.4s] and your planner can use these two-day maps
+[1700.4s] to have wave one and move.
+[1702.4s] But now, using same method like in the domain paper,
+[1707.4s] the robot can just see an object and move to this object,
+[1712.4s] using these skills.
+[1717.4s] And as I said, we have a working memory,
+[1721.4s] we have a long-term memory to store all these experiments,
+[1724.4s] to have a web system around,
+[1726.4s] so the agent knows this way,
+[1728.4s] to understand what I've already done.
+[1734.4s] And the planner needs to be multimodal,
+[1737.4s] so the planner needs to have digital accessibility.
+[1740.4s] And today, we can use a cloud, for example, as planner.
+[1743.4s] It's very, very fast.
+[1745.4s] It's present very quickly,
+[1747.4s] and it can make interesting decisions.
+[1751.4s] And around the multimodal planner,
+[1753.4s] your skill can be a different kind of policy.
+[1757.4s] So it's not just like a reinforcement plan policy.
+[1761.4s] You can have a reinforcement planning policy
+[1764.4s] in just invest cinematics.
+[1767.4s] You can have a VLA policy,
+[1769.4s] also a one-model policy.
+[1771.4s] So I can give a one-model as a skill to my planner,
+[1776.4s] and we can say,
+[1777.4s] okay, before doing that,
+[1779.4s] I will try to simulate to see what will happen,
+[1782.4s] and et cetera.
+[1786.4s] So you have this pattern you can reuse.
+[1791.4s] The agent read the codes, modify the setup,
+[1794.4s] train the policy,
+[1796.4s] develop the skill, execute,
+[1798.4s] record the video.
+[1799.4s] So we have a video, we cut video,
+[1801.4s] while he's using the skills,
+[1803.4s] make his dynamic analysis,
+[1806.4s] remember what happened,
+[1808.4s] and try then to iterate.
+[1810.4s] And...
+[1812.4s] should create automatic skills.
+[1819.4s] So, thank you.
+[1825.4s] Any other questions?

@@ -1,0 +1,512 @@
+[0.0s] So this is going to be my talk. I'm going to try to convince you that AI agents learn invisible shortcuts, and I'm going to explain what that means.
+[11.0s] So who I am, I'm Quentin. So for my background, I did a PhD in symbolic reinforcement learning, trying to develop interpretable symbolic methods or code-based methods
+[22.0s] for having reinforcement learning agents, mostly playing games, but also in robotics.
+[27.0s] And now I'm working as a research scientist at Google Intrinsic, so this is a part of Google that is working on industrial robotics.
+[35.0s] I have to put a disclaimer here. Anything that I might say that is negative about anything does not reflect Google's opinion on robotics.
+[46.0s] And actually, everybody is usually quite enthusiastic about the future of robotics.
+[51.0s] Um...
+[52.0s] But these aren't my personal opinions, based on my PhD research.
+[57.0s] Sorry.
+[59.0s] Okay, so this is the structure of the talk. First, I'm going to show you that reinforcement learning and machine learning agents in general learn shortcuts.
+[66.0s] In order to mitigate that, we need structured and inductive biases.
+[70.0s] But you can use, actually, LMs that will empower you to generate better symbolic policies.
+[76.0s] And I will then end up talking a tiny bit about VC dimension and how you might explore
+[81.0s] um...
+[82.0s] finding the right solution that might be a neural network, might not be, for your problem.
+[88.0s] So, this is basically the 101 of deep reinforcement learning.
+[93.0s] This is DQN agent playing Pong, right?
+[96.0s] So, that was in 2013.
+[99.0s] David Silver, I mean, me here, and many people have shown that you could actually plug the neural network directly from the images to the action.
+[110.0s] So you have, like, you observe images.
+[111.0s] And you have the neural network that tells you, okay, I want to go up, down, or do nothing.
+[117.0s] That's a really simple game.
+[118.0s] That was, like, one of the easiest-to-solve games of the Atari benchmark that was released in 2011.
+[124.0s] And so I'm going to ask you to, like, think, what do you think the AI agent that is controlling the green panel here,
+[130.0s] what do you think is the strategy of these AI agents when you are seeing it play?
+[135.0s] When you're seeing it controlling the green panel, what do you think it's doing?
+[141.0s] Not only a lot of you, and me included at the beginning, we're thinking, okay, it's somehow learning how to return the ball behind the enemy.
+[150.0s] So here you don't see the whole epistle, but basically it's going to crush the enemy 21 to 0.
+[155.0s] And you're going to think, like, yeah, okay, it has understood it needs to return the ball behind the enemy panel.
+[161.0s] That is the orange panel.
+[162.0s] That is pretty bad.
+[165.0s] And so why would we need interpretability, right?
+[167.0s] I mean, neural network is working, right?
+[169.0s] So, I mean, if you look, what do you think?
+[171.0s] Oops.
+[172.0s] If you look at this, like, it gets a perfect score, right?
+[176.0s] It's totally crushing the enemy, so it's solving the task.
+[179.0s] If you look in this specific state where the ball is going lower, it's basically going to select the action I want to go down.
+[185.0s] So it seems to be doing something sensible.
+[188.0s] And if you look at a heat map, you're going to see that it's highlighting the right object.
+[194.0s] The heat map tells you what are the pixels that are important for the decision, not why they are important.
+[199.0s] And so the thing is,
+[201.0s] if you don't start hiding the panel here, the policy is going to be completely lost and it's not going to be able to play anymore.
+[207.0s] It's not even going to be able to return the ball.
+[210.0s] That means that, like, for this state where the ball is going up, your AI or the AI that we have tested is going to select the action go down.
+[218.0s] But the ball is going up.
+[220.0s] How do we discover that?
+[222.0s] We generated symbolic policy.
+[226.0s] And basically we had a policy that was able to play a pawn without looking at the ball.
+[231.0s] And so we realized there is a problem.
+[233.0s] And so we went back to what is happening in this particular state.
+[237.0s] In this particular state, the agent is never accelerating the ball.
+[240.0s] And so if you look at the position of the enemy and the position of the ball, you're going to see that they are quite correlated.
+[245.0s] Actually, in this state, there is a 99% correlation between the position of the ball and the position of the enemy.
+[252.0s] So most AI agents, because the enemy panel is actually bigger than the ball, they actually rely on the enemy position.
+[260.0s] In order to estimate the position of the ball.
+[263.0s] So now, if I start hiding the enemy, like I'm doing here, the agent is completely lost because it doesn't know where the ball is anymore.
+[274.0s] I can do something slightly different.
+[276.0s] I can actually modify the RAM of the emulator such that whenever the enemy is returning the ball towards the agent, I stop the enemy from moving.
+[287.0s] This is a behavior that is way more human.
+[289.0s] This is a crazy enemy variation.
+[291.0s] That's how we call it.
+[292.0s] Because whenever it's done returning the ball, it's like, okay, I'm waiting for you to return it back before I'm going to start moving again.
+[297.0s] The thing is that, same thing, the agent is going to be completely lost.
+[301.0s] And it's going to completely deteriorate its performances.
+[305.0s] So you're going to think like, okay, that's pong.
+[307.0s] It's an isolated case.
+[308.0s] Yeah, okay, it's a nice shortcut.
+[309.0s] I mean, that's three objects, right?
+[311.0s] I mean, how more simple can you go for a reinforcement learning task?
+[314.0s] But you're going to say, yeah, that's because the task is too simple.
+[317.0s] So that's not going to transfer to any other task.
+[319.0s] It's a game.
+[320.0s] So, okay, I took these words from the viewers that I had.
+[324.0s] And we created tons of variations, tons of game simplification from this Atari benchmark.
+[332.0s] And this is a framework called HackAtari.
+[336.0s] And we tested humans on them.
+[338.0s] So we took humans on Prolific.
+[340.0s] And we trained the human on the original game.
+[342.0s] And then we provide the simplification just to prove that this is a simplification.
+[345.0s] Humans have an easier time.
+[347.0s] They're like, oh, no, the task is simpler.
+[349.0s] We have a better score.
+[350.0s] And AI, they're dropped their performance dramatically.
+[353.0s] So what you can see here in pink is the human performance improvement.
+[359.0s] So how much the performance is changing between the original game and the variation, the modifications we have done.
+[367.0s] And only for Macy's Pac-Man, you actually have something where the humans overfit to the layout of the maze.
+[373.0s] So we switched the layout of the maze.
+[375.0s] So that makes the game not more complicated.
+[377.0s] Normally, it's just another maze.
+[379.0s] But humans also overfit a bit, at least in this experience.
+[382.0s] We also had, like, the contrary, that people were getting better.
+[386.0s] But for all the rest of them, I mean, we made the game super simple.
+[389.0s] We have tons of examples in the paper of, like, games where that's not even a game anymore.
+[394.0s] It's so simple that you just can't complete the task.
+[397.0s] But the AI is not going to solve it.
+[400.0s] And so these are many, many, many famous deep reinforcement learning algorithms that we've tried.
+[404.0s] And this is the average expert normalized score.
+[407.0s] So that's, like, DeepMind at the time, they took expert video game players and they had them play video games.
+[415.0s] And they were recording the scores so that way we can compare to humans.
+[418.0s] And you can now see that if I provide the simplifications, now the performance of all these algorithms are going down.
+[427.0s] And you're going to tell me, okay, but that's because you have video games, right?
+[431.0s] It's so Atari-specific.
+[433.0s] It's your tiny video games are too simple.
+[435.0s] Right.
+[436.0s] So I'm going to refer to this paper from Sergey Levkin and his students that at the time, so they put a paper in Nurebsk in 2018 that called Confusion in Imitation Learning.
+[446.0s] What was happening is that they were training by imitation learning, reinforcement learning at this time, an AI agent to imitate humans that are driving a car.
+[456.0s] And what happened is that they had a match between the action that the humans were doing and the actions that the AI was predicting of 99%.
+[466.0s] And, or even higher.
+[469.0s] But then they tried to deploy this AI in the simulator, fortunately.
+[473.0s] The AI never broke, never activated the brakes.
+[476.0s] And they were like, why?
+[478.0s] Normally, it's matching the human data and humans do actually brake.
+[483.0s] The AI had access to the braking lights from the car.
+[488.0s] And the AI understood that whenever the human is braking, braking lights are on.
+[494.0s] And so it realized.
+[495.0s] When I'm going to check that the braking lights are on, I'm going to stop braking.
+[498.0s] But if you don't activate the brake, the braking lights don't go on.
+[502.0s] And so that's a causal confusion.
+[504.0s] Basically, the causal chain is you activate the brake, that activates the braking light.
+[509.0s] The braking light, sorry.
+[510.0s] And the AI had it the other way around.
+[513.0s] It's a bit the same as my example in Pong where it's following the enemy instead of following the ball, thinking that the ball is following the enemy.
+[521.0s] But it's not the ball following the enemy.
+[522.0s] It's the enemy that is following the ball.
+[525.0s] It didn't happen on the way home.
+[528.0s] Because we use Google, so I'm not supposed to criticize.
+[531.0s] Okay.
+[532.0s] So why are we tricked?
+[534.0s] Why do we get tricked?
+[535.0s] Why did you think at the beginning these AI are so intelligent, they are so smart, they were playing Pong, right?
+[540.0s] Because of something called anthropomorphism or the clever hands effect.
+[544.0s] What is the clever hands effect?
+[545.0s] It's a psychology trick that we humans have when we see something acting intelligent.
+[550.0s] And so I can present you Hans here.
+[553.0s] Which was a horse.
+[554.0s] It was in the late 19th or beginning of 20th century.
+[558.0s] I don't remember.
+[559.0s] Where a farmer in Germany said that his horse was able to count.
+[566.0s] It was able to do additions and multiplication.
+[569.0s] And so he was going into festivals and he was showing his horse that was able to count.
+[574.0s] So it became famous.
+[575.0s] And so people started bringing scientists in order to try to understand because a horse is not supposed to be able to count.
+[579.0s] But it was really good at counting.
+[581.0s] And so scientists first said, that's kind of weird.
+[584.0s] So they switched Hans because they were thinking there was a trick between Hans, the horse, and the horse.
+[593.0s] That Hans was giving the answer to the horse and that's how he was tricking it.
+[597.0s] But Hans was really swearing he was not doing that.
+[600.0s] So they taught someone else.
+[601.0s] And the horse was still way better than the random guessing, right?
+[608.0s] And then they realized we're going to put someone that is not able to count.
+[611.0s] A human being that doesn't know the answer.
+[614.0s] That is going to ask Hans about the answer.
+[616.0s] And then the horse was completely lost.
+[618.0s] And it was as good as random.
+[620.0s] And so what's happening is the horse is really good at understanding humans.
+[623.0s] And so it was evolved to understand, oh, maybe the arm is slightly more straight when you're showing the right answer.
+[630.0s] Maybe in your eyes there is something.
+[632.0s] We, other humans, we know how to count so we don't rely on these shortcuts.
+[636.0s] But the horse had none of these shortcuts.
+[638.0s] But when you see an agent, something that is interacting with an environment,
+[643.0s] that is appearing intelligent, you think it's as intelligent as you are.
+[648.0s] The dog of this grandma, oh, he's so intelligent.
+[651.0s] No, he's not.
+[652.0s] He understands intonation, not the language.
+[654.0s] But we keep on having these kind of shortcuts.
+[656.0s] And when we see AI, when we see LLMs, we don't think they are stochastic parrots.
+[660.0s] And I don't want to be, like, blaming them on, like, being stochastic parrots only.
+[664.0s] They're not.
+[665.0s] But we think they're more intelligent than they really are.
+[668.0s] So what can we do?
+[670.0s] We can enforce AI agents to do this.
+[673.0s] To use human concepts.
+[674.0s] So this is another work that we also put at NeurIPS,
+[677.0s] where we enforce the AI agent to extract the paddle, the enemy, and properties,
+[683.0s] like their XY position, maybe their width, their height, their RGB colors.
+[690.0s] And the nice thing about that is that we can then prune, in the observation of the agent,
+[696.0s] things we don't want it to concentrate on.
+[698.0s] So we give them, after relational concepts, then we actually ask an LM,
+[702.0s] who is really good at understanding the task.
+[704.0s] And we tell it, OK, I want to solve this task, but I'm supposed to, you know, get a ball, etc.
+[708.0s] What might be nice relations that I can have?
+[710.0s] And I tell you, look at the distance.
+[712.0s] Maybe abstract the color from the RGB.
+[715.0s] Maybe look at the speed of the ball.
+[717.0s] And the thing is that before, so that's what we did,
+[720.0s] and that's how we actually understood that the agents were misaligned,
+[722.0s] because we were seeing an agent that was not looking at the ball.
+[726.0s] But now what I can do is say, OK, ignore the distance between the player and the enemy.
+[732.0s] And forcing it to look at the ball, because it cannot rely on the enemy anymore.
+[739.0s] So if you do that, you end up having, for example, a decision tree that is not the best way of encoding a policy.
+[746.0s] That's a symbolic policy that you can read out, that you can check, that you can verify.
+[750.0s] And if you see in your symbolic policy it doesn't look at the ball,
+[753.0s] you're going to be like, hmm, you can play tennis not looking at the ball.
+[757.0s] The problem that you're going to have, oh, sorry.
+[760.0s] But I want to prove to you that this is working on many, many games.
+[765.0s] And so if you look in the paper, you're going to see that not only we are matching or surpassing
+[770.0s] the performance of the deep neural networks in the original games,
+[773.0s] but we're also able to directly adapt to the variation,
+[777.0s] because we prune out the fact that it was using the enemy.
+[780.0s] And so the no enemy or the lazy enemy variation that are more difficult for the deep agent,
+[784.0s] and that's a log scale here, these are very simple for the symbolic agents.
+[790.0s] Now the problem is, if you make a decision tree for these kind of games,
+[796.0s] you're going to have something that is exploited.
+[798.0s] In this game, the agent is controlling the leftmost chicken that is trying to cross the road.
+[804.0s] This game is called Freeway.
+[806.0s] And so basically, the policy should be very simple.
+[808.0s] There is a car coming, I don't cross. There is no car coming, I can cross.
+[812.0s] If you reach the top, you get one point, and you do that for a very long number of frames.
+[817.0s] And what we thought is,
+[819.0s] okay, this is way too big, I mean that's already cropped,
+[822.0s] but this is way too big of a behavior tree to describe such a simple policy
+[826.0s] as I cross if there is no car coming.
+[828.0s] So we thought, we have to use attention.
+[831.0s] We're going to basically remove, relying on all the cars for the policy,
+[837.0s] we're going to extract just the next car on the next lane,
+[841.0s] and we're going to be only looking at this car,
+[844.0s] and let the policy based on the next car of the next lane decide if it goes up or not.
+[849.0s] And we tried to do that.
+[852.0s] So we thought, okay, we don't want to hard code the attention,
+[855.0s] because attention is all you need.
+[857.0s] Neural networks are supposed to be able to learn that.
+[859.0s] So we tried to use attention from a deep neural network that was getting the image.
+[866.0s] And this is the attention map that we got.
+[869.0s] Comparing to the human gaze that you usually record,
+[872.0s] humans are looking at one point or one specific region.
+[875.0s] This is what your deep agent is looking at when it plays Freeway.
+[878.0s] And I'm going to come back on why.
+[881.0s] So we were like, okay, never mind, let's use object-centric attention.
+[884.0s] So I extract the object.
+[885.0s] I extract all the objects that I see in my environment.
+[888.0s] And then I'm going to look at what a neural network would tell me
+[891.0s] is the most important feature of my input.
+[893.0s] What is the most important object?
+[895.0s] And so we tried to do that.
+[897.0s] And what we ended up having is, in this case, in the leftmost case,
+[902.0s] the most important object is this chicken.
+[908.0s] That is what the player is controlling, and this car.
+[911.0s] In this one case, it's the chicken and the car that is up there.
+[916.0s] Why?
+[917.0s] If I go back to the game before,
+[920.0s] what you're going to see is that the top car and the most bottom car
+[925.0s] have the exact same speed, just in reverse direction.
+[928.0s] So there is a 100% correlation between the position of the bottom-most car
+[932.0s] and the top-most car.
+[934.0s] But you don't see that.
+[935.0s] Because you have inductive biases.
+[937.0s] Because you know locality is important.
+[939.0s] Because you know outside of quantum physics,
+[942.0s] objects interact in a local way.
+[945.0s] So you don't get tricked by these things.
+[947.0s] But why wouldn't AI know that if you don't tell it?
+[950.0s] It doesn't.
+[951.0s] And so it's relying on the worst object.
+[953.0s] And so now I can fix the position of this red car over there
+[956.0s] to be specific where normally this car would be moving,
+[960.0s] and my agent is never going to cross.
+[962.0s] But humans, they don't care.
+[963.0s] Because they haven't understood the true causal link
+[966.0s] of what is my environment testing me with.
+[971.0s] Okay.
+[973.0s] We can go to more complex things,
+[976.0s] like decision trees that are very, very simple.
+[978.0s] But you can also use, for example, first-order logic
+[980.0s] that is a bit more of an abstraction.
+[982.0s] First-order logic, to give you an example here,
+[984.0s] we're in an environment where you control the humanoid agent
+[987.0s] and you're trying to jump over the moving enemy horizontally.
+[991.0s] You have to get the key and push the door.
+[994.0s] And what happens is that you can
+[996.0s] normally, you can come up with a set of rules that are,
+[999.0s] for example, the agent will jump if it's close to an enemy.
+[1003.0s] Otherwise, it's going to go left to the key
+[1005.0s] if the key is on the left of the agent
+[1008.0s] or the agent is on the right of the key,
+[1010.0s] and the agent hasn't collected the key yet, etc.
+[1013.0s] And you can come up with a set of rules like that.
+[1015.0s] These are inductive biases that you're putting here.
+[1018.0s] But the thing is that sometimes several rules
+[1021.0s] are going to be true at the same time.
+[1023.0s] Even in fuzzy logic, what you're going to have is,
+[1026.0s] here, you both want to collect the key,
+[1028.0s] but also avoid the enemy.
+[1030.0s] So how should the agent decide the priority?
+[1033.0s] You put weights on these rules.
+[1035.0s] You make everything differentiable.
+[1037.0s] And then you can learn with gradient descent, with PPO,
+[1040.0s] how to solve this environment.
+[1042.0s] But you have many advantages here.
+[1044.0s] So this is how the whole framework is working.
+[1046.0s] You can check it in the paper.
+[1050.0s] The idea also is that you have to come up with the rules,
+[1052.0s] and this is quite complicated.
+[1054.0s] At the time, in 2023,
+[1055.0s] it was complicated, so we were doing a very complicated search.
+[1059.0s] Nowadays, just ask an LLM.
+[1061.0s] It will give you the correct rules.
+[1063.0s] But the thing is that it easily adapts to task variation.
+[1066.0s] You train with one enemy in the environment,
+[1068.0s] and that's what we did.
+[1070.0s] And it's going to tell you,
+[1071.0s] I'm jumping if there's an enemy that is close.
+[1073.0s] So now you add more enemies,
+[1074.0s] and it's going to generalize its logic.
+[1076.0s] A neural network, you do one enemy,
+[1078.0s] you want to do more enemies.
+[1079.0s] If it's a deep neural network,
+[1081.0s] okay, it's just going to fail,
+[1083.0s] because you're out of distribution.
+[1084.0s] If it's an object,
+[1085.0s] if it's a centric neural network,
+[1086.0s] it doesn't even have the way to consider more enemies.
+[1090.0s] You can also vary the color and abstract that away.
+[1093.0s] That's the power of logic.
+[1095.0s] You can also have composable policy.
+[1098.0s] For example, you can learn on one side,
+[1100.0s] jump and avoid the enemy,
+[1102.0s] and you can learn on the other side,
+[1104.0s] get the key and go to the door.
+[1105.0s] And then you can merge them together very easily.
+[1109.0s] How do you handle unknown concepts?
+[1112.0s] You have different ways of doing that.
+[1114.0s] The first one is predicate invention.
+[1116.0s] That's a part of logic that is trying to understand
+[1118.0s] how do you come up with the concept,
+[1120.0s] for example, being close to another object.
+[1123.0s] The second way is just to ask an MLA.
+[1126.0s] Actually, that's what we're doing 99% of the time,
+[1128.0s] but you cannot do that if you're doing protein folding.
+[1130.0s] We don't have concepts for protein folding at the moment.
+[1134.0s] And if you have no context,
+[1136.0s] if your context is not precise enough,
+[1138.0s] you can fall back onto using a neural network,
+[1140.0s] but only for the one thing
+[1142.0s] for which you don't have the concept.
+[1144.0s] And this is a work we put out at iClear last year.
+[1149.0s] It's to overcome limited knowledge here.
+[1151.0s] We didn't put in the context of the game,
+[1153.0s] hey, you can shoot at the enemy.
+[1155.0s] So the logic could not come up with,
+[1158.0s] I'm going to shoot the enemy
+[1159.0s] by aligning myself to the enemy, et cetera,
+[1161.0s] because it doesn't know that it can actually do that.
+[1163.0s] But we let also a neural network,
+[1166.0s] we let the agent fall back onto the neural network
+[1168.0s] only for this one specific case
+[1170.0s] where it didn't have a concept.
+[1172.0s] And so we tell the agent, hey, use the logic if you can,
+[1174.0s] if you cannot, fall back onto a neural network.
+[1177.0s] But you're going to make the problem so tiny,
+[1179.0s] you have only one part of the game
+[1182.0s] that you're going to make sure
+[1184.0s] that the neural network is not overfitting
+[1187.0s] and it's not going to learn the shortcut.
+[1189.0s] Or at least you reduce the chances
+[1192.0s] of the neural network shortcut, right?
+[1195.0s] So this is how we create the set of rules.
+[1198.0s] Same thing, you can go check in the paper.
+[1200.0s] This is an environment called Kangaroo
+[1202.0s] where usually neural network space agents overfit
+[1205.0s] and they play the game by just
+[1208.0s] kicking the monkeys that are coming in the basement.
+[1212.0s] So they stay at the very bottom
+[1214.0s] or they just climb up one ladder
+[1215.0s] and then they just punch monkeys one after the other
+[1218.0s] instead of rescuing their baby kangaroo
+[1220.0s] that is at the top.
+[1222.0s] This is real world shortcuts, basically.
+[1225.0s] But this is stuff that you can correct easily
+[1228.0s] with symbolic reinforcement learning.
+[1232.0s] I don't know if that activates yet.
+[1235.0s] So this is one of our symbolic policies.
+[1239.0s] This is a game called Sequest.
+[1242.0s] In this game, you're supposed to collect all six divers
+[1245.0s] shooting at the enemies that are coming.
+[1247.0s] And once you have connected all of the divers,
+[1249.0s] you are supposed to go up
+[1251.0s] and you're also supposed to manage your oxygen.
+[1254.0s] Most of the neural network space agents, they don't do that
+[1256.0s] because at the beginning, if they go up
+[1259.0s] directly at the beginning of the game,
+[1261.0s] they haven't collected any divers
+[1262.0s] and so the submarine is going to get penalized.
+[1265.0s] And so they learn that going at the very top of the screen
+[1269.0s] with their agent is actually a negative reward.
+[1272.0s] And so they never come back.
+[1273.0s] You can solve that with other things
+[1275.0s] like plasticity injection, etc.
+[1278.0s] But if you shape your policy into understanding
+[1281.0s] when you have six divers
+[1282.0s] or when the oxygen is low,
+[1284.0s] which is something that the LM will come up with,
+[1287.0s] then please go back at the very top
+[1290.0s] your agent is automatically going to do that.
+[1294.0s] And you don't even have to learn it.
+[1295.0s] You don't even have to spend resources on that.
+[1299.0s] Okay.
+[1300.0s] So the one last thing is actually
+[1302.0s] I want to show that
+[1303.0s] but that's something we're submitting to NeurIPS in 20 hours.
+[1307.0s] This is a robotics paper
+[1309.0s] where we're trying to also consider
+[1311.0s] that the world is going to evolve.
+[1313.0s] And so the idea is that we're going to have an initial knowledge base
+[1316.0s] of like, for example, the coffee machine is in the kitchen
+[1318.0s] and then we're going to ask a robot
+[1320.0s] that is a neural symbolic robot,
+[1322.0s] both using a bit of neural network,
+[1324.0s] but mostly using symbolic methods
+[1326.0s] to go make me a coffee.
+[1328.0s] But I treat the robot because I'm very mean
+[1330.0s] and AI is going to come back at me one day.
+[1332.0s] And I put the coffee machine
+[1334.0s] from the kitchen to the living room.
+[1336.0s] And so now the robot arrives in the kitchen,
+[1338.0s] see no coffee machine,
+[1340.0s] and it's going to be lost.
+[1341.0s] So if it falls back into asking an LM,
+[1343.0s] hey, I don't see any coffee machine,
+[1345.0s] the LM is going to be like, okay,
+[1346.0s] look in other rooms, otherwise report.
+[1348.0s] It's going to go to the living room,
+[1349.0s] find a coffee machine there,
+[1351.0s] and then update the knowledge base.
+[1356.0s] And so these are tasks that we do with these robots.
+[1361.0s] Those are like the simplest ones we're doing.
+[1363.0s] This is just object stacking,
+[1365.0s] but that's to show you that even symbolic policy,
+[1367.0s] even on object stacking, which is a control task,
+[1370.0s] are able to actually solve the task.
+[1375.0s] So the things I want you to remember from my talk
+[1378.0s] are you need inductive biases.
+[1380.0s] These are some of the inductive biases
+[1382.0s] that for me, in my experience,
+[1384.0s] are the most important.
+[1386.0s] But I don't pretend I have exhaustive knowledge.
+[1388.0s] You might find other ones.
+[1390.0s] The most important one is object centricity.
+[1393.0s] You need to decompose the world in terms of objects
+[1396.0s] and their composition and ability.
+[1400.0s] You also need to have hierarchy.
+[1402.0s] So you need to decompose the goals into sub-goals.
+[1406.0s] And for example, for a robot,
+[1408.0s] maintaining its stability is more important
+[1411.0s] than grasping an object.
+[1413.0s] And you need to have this kind of hierarchy in your policies.
+[1418.0s] You also need relational reasoning.
+[1420.0s] As we've seen, you can ask an LM to help you with that.
+[1422.0s] You need attention.
+[1424.0s] That is something that comes from a cognitive scientist
+[1426.0s] that I talk to.
+[1427.0s] Attention is really important.
+[1429.0s] The human brain is trashing away 99%
+[1432.0s] of all the inputs that you're having.
+[1434.0s] And at the moment, we use attention too late,
+[1436.0s] in my opinion, in neural networks.
+[1438.0s] The filtering layer is happening way too late.
+[1440.0s] And we're still looking at way too much data.
+[1444.0s] And the bottleneck doesn't happen fast enough.
+[1447.0s] Finally, causality, as I was telling you
+[1449.0s] with several examples,
+[1450.0s] and locality or symmetry
+[1452.0s] would be other good inductive biases to place.
+[1456.0s] So in essence, basically,
+[1458.0s] what I'm selling you is a bit more
+[1460.0s] than the old architecture.
+[1461.0s] For those who don't know, reach out certain.
+[1463.0s] That's the godfather of reinforcement learning.
+[1465.0s] My godfather.
+[1466.0s] And
+[1468.0s] he proposed the oak architecture,
+[1470.0s] which is this option and knowledge
+[1472.0s] architecture for reinforcement learning.
+[1473.0s] He gave this talk at RLC.
+[1475.0s] I really advise people to watch it
+[1476.0s] if you are interested in using reinforcement learning.
+[1480.0s] And the very last thing is the VC dimension.
+[1482.0s] So what is the VC dimension?
+[1483.0s] You might Google that.
+[1484.0s] That's the idea of how you shatter a space.
+[1487.0s] Let's say you want to classify three points.
+[1491.0s] What is the complexity of the classifier
+[1493.0s] that you're going to have?
+[1494.0s] For three points,
+[1495.0s] the linear classifier is always going to work.
+[1497.0s] These are the demonstration on all the ways
+[1499.0s] you can classify three points.
+[1501.0s] And a linear classifier is always going to be able
+[1503.0s] to separate three points.
+[1506.0s] Unless they're aligned,
+[1507.0s] but that's really each case.
+[1509.0s] Four points, very easily,
+[1512.0s] you find things where a linear classifier
+[1514.0s] doesn't work anymore.
+[1515.0s] So when you're trying to solve a problem with AI,
+[1517.0s] ask yourself, what is the complexity?
+[1520.0s] What are the number of points and dimensions
+[1522.0s] that I'm trying to solve at the moment?
+[1524.0s] And what is the best classifier that would do that?
+[1526.0s] And oftentimes, if you start using symbols,
+[1529.0s] if you start decomposing the world in terms of objects,
+[1531.0s] if you start putting causality and other inductive biases,
+[1534.0s] you're going to have a way easier task to solve.
+[1536.0s] And you're going to be able to solve it way faster
+[1539.0s] than people that do end-to-end thing
+[1541.0s] that is never going to transfer outside of their lab.
+[1545.0s] Thank you very much.
+[1546.0s] For those who want to check my papers
+[1548.0s] that were heavily discussed here
+[1550.0s] or connect on LinkedIn,
+[1552.0s] I'd be glad to.
+[1553.0s] Thank you.

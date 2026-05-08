@@ -1,0 +1,597 @@
+[0.0s] It's a project we started at Zetascale, and I'm also maintainer of RMW-Zeno.
+[7.0s] So RMW-Zeno, you will see, it's the middleware stack which is implemented in the core of ROS ecosystem,
+[13.0s] so robotic autoradiating system.
+[16.0s] And I'm regularly speaker at ROSCON, ECLIPSECON, and POSTEC.
+[21.0s] So today I will introduce ECLIPSEZO and why it's largely used in robotics,
+[28.0s] why it's more and more used and adopted by different robotic frameworks.
+[33.0s] But first, let's have a quick review on what are the requirements for our middleware in robotics.
+[39.0s] Nowadays, we have an increasing complexity in robotic hardware,
+[43.0s] with a lot of different sensors, more and more cameras, more and more readouts,
+[49.0s] IMU, GPS sensors, which are all sources of data that need to go to the mainboard,
+[55.0s] where all the data are taken.
+[57.0s] And then,
+[58.0s] a lot of information is going also to the motors, to move the robots.
+[63.0s] More and more motors are connected to a robot.
+[67.0s] And you also have some co-processor in it, like GPU, NPU,
+[71.0s] all connected with different technologies.
+[75.0s] So cameras, LiDAR, IMU can be connected by Ethernet, by USB, serial, by EtherCAT also.
+[82.0s] We start also to see 10-by-10 communication.
+[87.0s] We start to see different heterogeneous transport connected to a single board.
+[91.0s] And sometimes, even more boards in a single robot.
+[94.0s] We start to see robots with different boards for different specializations.
+[98.0s] Still, they need to communicate and exchange some data between all those boards.
+[104.0s] And so, for the software architecture, the plan is to have a flexible and modular architecture,
+[111.0s] with independent components.
+[112.0s] And the most efficient way for those components to work together is to communicate peer-to-peer,
+[116.0s] to avoid any broker, which could be a single-border failure,
+[120.0s] which could be a bottleneck, which increase the latency.
+[124.0s] So, just don't get me wrong.
+[126.0s] I'm not arguing that monolithic architecture is not good for robotics on the contrary.
+[132.0s] Monolithic architecture is good because you have a single control loop,
+[135.0s] which is more predictable.
+[138.0s] You have less jitter, which also helps to get coordinated
+[145.0s] inferences for the AI, for instance.
+[149.0s] But it might be, in my view, it's not really sustainable for a very big system
+[156.0s] with an increasing number of cameras, of sensors, of different pipelines.
+[164.0s] Because sometimes you need to change the mode of some.
+[166.0s] You need to deactivate some sensors.
+[169.0s] You need to cope with the lack of some sensors.
+[171.0s] You need to change the modes.
+[173.0s] So, in my view,
+[174.0s] I think the compromise is really between a set of different monolithic components,
+[180.0s] which are all interconnected together,
+[182.0s] and for which you need a middleware to exchange all the data between your components.
+[189.0s] And so, inside the board, you can use shared memory, of course.
+[193.0s] That's a preferable way for big data.
+[195.0s] But sometimes, even for small data,
+[197.0s] loopback is just good enough and brings less complexity than shared memory can bring.
+[204.0s] Then you have the off-board communication, right?
+[207.0s] Because your robots often need to communicate with the outside.
+[211.0s] Either your laptop has supervision,
+[215.0s] either a fleet manager,
+[216.0s] either between robots themselves.
+[219.0s] And often it's a real web link.
+[221.0s] Wi-Fi, 5G, satellite.
+[223.0s] You may have disconnection, limited bandwidth, packet loss.
+[227.0s] And, of course, you will need security.
+[230.0s] Because you communicate with the outside world.
+[232.0s] So you will need an application.
+[234.0s] Encryption, access control.
+[236.0s] Everything which you don't necessarily require for internal communication.
+[241.0s] Because it will bring more burden to configuration and compute
+[246.0s] to encrypt everything inside your robot,
+[249.0s] when there might not be the need to.
+[252.0s] And so the dynamic is not really the same between on-board communication and out-board communication.
+[259.0s] Often you have very high frequency for in-board communication,
+[263.0s] which
+[264.0s] you cannot afford when you're going around wireless networks.
+[268.0s] Because, well, you may have limited bandwidth.
+[271.0s] So you cannot afford to send 100 Hz communication over Wi-Fi.
+[276.0s] So sometimes you will need to down-sample your data flow when communicating outside.
+[284.0s] And actually that's where the Zeno can help.
+[287.0s] So Zeno at first is a protocol.
+[289.0s] A protocol we specified in a design at Datascale.
+[293.0s] And we specifically designed it to support different network technologies.
+[299.0s] So here you have the OSI stack.
+[301.0s] The only OSI layer stack.
+[302.0s] And we designed Zeno to cope on transport stack,
+[307.0s] on network stack,
+[308.0s] or even on data link stack.
+[310.0s] So all what Zeno needs to work on a transport,
+[313.0s] is on a network,
+[314.0s] is to have something which can send a packet of bytes from a point A to a point B.
+[319.0s] And then we can implement Zeno.
+[321.0s] Zeno will cope with the empty, maximum transmission units.
+[325.0s] It will fragment the big message in smaller messages.
+[329.0s] It will reassemble those messages at the other end point.
+[334.0s] It will also, it can also perform batching to improve the throughput.
+[338.0s] It's when you have lots of different small messages
+[341.0s] that will be batched in a single big message to improve,
+[346.0s] to lower the network override and to improve the throughput.
+[351.0s] And it means that we implemented Zeno on lots of different network technologies already,
+[356.0s] like TCP.
+[357.0s] TCP, of course, with MTLS,
+[360.0s] so Mutual TN Authentication with TLS.
+[363.0s] We implemented it on QUIC.
+[365.0s] QUIC with streamed pair priority.
+[367.0s] So QUIC is already a multi-stream protocol,
+[369.0s] allowing to cope with what we call head-of-line blocking.
+[373.0s] You have a big message which has to be sent on a network,
+[377.0s] but it prevents small message
+[380.0s] to be transmitted because the big message is correct in congestion.
+[385.0s] Usually, a good way to cope with this is to have different streams,
+[389.0s] and that's what QUIC allows.
+[391.0s] And we mapped all the streams of QUIC to priority level,
+[396.0s] which you can define in your application in Zeno.
+[399.0s] Zeno also supports serial communication.
+[402.0s] We made the protocol very lightweight,
+[404.0s] to just have seven bytes override,
+[406.0s] meaning that we can implement it on something very lightweight,
+[409.0s] like serial,
+[410.0s] and we support UDP,
+[412.0s] WebSocket,
+[413.0s] Unix Socket.
+[417.0s] And the point is that all of this can be used in peer-to-peer communication,
+[421.0s] but also in rooted communication.
+[424.0s] Zeno provides a software router,
+[426.0s] which is a piece of software you can deploy anywhere,
+[429.0s] in your robots,
+[430.0s] in the cloud,
+[431.0s] in the Edge,
+[432.0s] on your laptop.
+[433.0s] You can interconnect all the routers,
+[435.0s] interconnect those routers with your peer applications,
+[438.0s] and Zeno will always,
+[439.0s] flow,
+[441.0s] make the data to flow where it needs to go.
+[444.0s] And you can mix all the transports all together in a single robot.
+[448.0s] You have peer-to-peer communicating in shared memory,
+[451.0s] the main board,
+[452.0s] but still with TCP,
+[453.0s] and all QUIC over Ethernet,
+[455.0s] with your camera.
+[456.0s] The sensor can communicate with serial.
+[459.0s] All of this with Zeno,
+[460.0s] with a single middleware,
+[462.0s] which is all the programmation.
+[465.0s] For MCU,
+[466.0s] for Mako Controller,
+[467.0s] we have a specific version of Zeno,
+[468.0s] which is named Zeno Pico,
+[470.0s] which is tailored for embedded.
+[471.0s] It's developed in C,
+[473.0s] it's already a MISRA C compliant.
+[475.0s] While the core of Zeno itself,
+[477.0s] is developed in Rust.
+[479.0s] The full Zeno stack,
+[480.0s] the Zeno router,
+[481.0s] are developed in Rust,
+[482.0s] and we provide several different bindings,
+[484.0s] like Python,
+[485.0s] C,
+[486.0s] C++,
+[487.0s] Java,
+[488.0s] Kotlin,
+[489.0s] JavaScript,
+[490.0s] Go,
+[491.0s] a lot of different parameters.
+[494.0s] So you can already see here the benefits
+[496.0s] that all the framework,
+[498.0s] all the framework implementers see in Zeno,
+[500.0s] and why they are more and more using Zeno
+[503.0s] for middleware communication inside of.
+[507.0s] And then we will get to the communication patterns.
+[509.0s] In robotics,
+[510.0s] you need to have,
+[511.0s] to cope with different communication patterns.
+[514.0s] Of course,
+[515.0s] the main one is PubSub.
+[516.0s] You have some data published,
+[518.0s] and have data flow,
+[520.0s] flowing up to the subscribers.
+[522.0s] There might be several subscribers,
+[524.0s] and actually that's where Zeno also shines,
+[527.0s] because it has a very good performance in fanout.
+[531.0s] So,
+[532.0s] send the same data to multiple subscribers,
+[535.0s] with very good throughput.
+[538.0s] But,
+[539.0s] PubSub is often not enough.
+[541.0s] Sometimes you need to call some services,
+[543.0s] some actions,
+[544.0s] to send some missions.
+[546.0s] So you need punctual interaction,
+[548.0s] and for this,
+[549.0s] the most obvious one,
+[550.0s] is a direct feedback.
+[552.0s] In Zeno,
+[553.0s] we name this Get Unqueryable,
+[554.0s] because it's quite slightly different
+[556.0s] on,
+[557.0s] on request reply,
+[558.0s] because reply is usually in one file,
+[560.0s] in one server.
+[561.0s] In Zeno,
+[562.0s] actually you can send,
+[563.0s] a send,
+[564.0s] a single get operation,
+[565.0s] to several different queryable,
+[566.0s] and those queryable will send each of,
+[569.0s] each their own response,
+[571.0s] and you can filter the response,
+[572.0s] or you can take all the response,
+[574.0s] and make what you,
+[575.0s] what your application needs,
+[576.0s] with all the response from different queryable.
+[579.0s] It could be,
+[580.0s] for instance,
+[581.0s] used to stop a bunch of forward at the same time,
+[583.0s] with one single,
+[585.0s] get operation.
+[587.0s] So if you send a stop command,
+[589.0s] all the robots are,
+[590.0s] are stopping,
+[591.0s] and you get the feedback from all the robots.
+[594.0s] Likeliness token,
+[595.0s] is also an important feature in Zeno.
+[597.0s] It's just a,
+[598.0s] a token,
+[599.0s] a software token,
+[600.0s] that you declare in your application,
+[601.0s] just a name,
+[602.0s] and it's a proof of life,
+[604.0s] of something,
+[605.0s] which is important for your software.
+[607.0s] It can be a sensor,
+[608.0s] it can be a software component.
+[610.0s] Every application can,
+[613.0s] subscribe to the likeliness token,
+[615.0s] so discover what is alive,
+[616.0s] and also react in case of failure.
+[619.0s] Whenever there is a failure,
+[621.0s] a disconnection,
+[622.0s] network failure,
+[623.0s] or software failure,
+[624.0s] hardware failure,
+[625.0s] the likeliness token will disappear,
+[627.0s] and another application will be notified,
+[629.0s] that the likeliness token is here,
+[631.0s] is gone,
+[632.0s] and can react.
+[636.0s] So,
+[637.0s] Zeno is useful for robotics,
+[639.0s] and actually,
+[640.0s] it has been adopted for a while,
+[642.0s] by the ROS,
+[643.0s] the robotic operating system,
+[645.0s] which is an open source ecosystem for robotics.
+[649.0s] And just a timeline,
+[651.0s] in the history of ROS adoption,
+[653.0s] in 2022,
+[655.0s] we started with a bridge,
+[657.0s] between Zeno and DDS.
+[659.0s] DDS is another middleware,
+[661.0s] used in ROS2.
+[663.0s] It's a data distributed system.
+[665.0s] By the way,
+[666.0s] at Zetascale,
+[667.0s] we also provide DDS solution, right?
+[669.0s] We implement Cyclone DDS,
+[670.0s] which is also an open source,
+[672.0s] software stack,
+[674.0s] I think the DDS specification.
+[677.0s] And,
+[678.0s] with DDS,
+[679.0s] a lot of ROS users had issues,
+[681.0s] when going over Wi-Fi,
+[683.0s] because DDS is very good,
+[685.0s] when,
+[686.0s] for communication,
+[687.0s] occurring inside a single board,
+[689.0s] or over internet,
+[690.0s] but as soon as you get,
+[692.0s] a network with lots of messages,
+[695.0s] like Wi-Fi,
+[696.0s] or with limited boundaries,
+[698.0s] you get some issues with DDS.
+[700.0s] And,
+[701.0s] the first use case we had was,
+[702.0s] with,
+[703.0s] the Indie Autonomous Challenge.
+[705.0s] It's a challenge of,
+[706.0s] racing car,
+[707.0s] for which,
+[708.0s] they were using ROS,
+[709.0s] inside the car,
+[710.0s] but had issues,
+[711.0s] on wireless network,
+[712.0s] with a,
+[713.0s] with a,
+[714.0s] with a,
+[715.0s] stand,
+[716.0s] with a,
+[717.0s] monitor.
+[719.0s] And,
+[720.0s] we made a bridge,
+[721.0s] between DDS and Zeno,
+[722.0s] and that solved issues,
+[723.0s] because we managed to lower,
+[725.0s] the discovery protocol usage,
+[727.0s] we reduced the traffic,
+[729.0s] and,
+[730.0s] it brings some,
+[731.0s] already some interest,
+[732.0s] from ROS users.
+[733.0s] Then,
+[734.0s] we go further,
+[735.0s] with a dedicated bridge,
+[736.0s] for ROS 2,
+[737.0s] with,
+[738.0s] other direct mapping,
+[739.0s] from some,
+[740.0s] ROS,
+[741.0s] ROS primitive,
+[743.0s] like services,
+[744.0s] actions,
+[745.0s] directly to Zeno query above,
+[746.0s] and with a smarter support,
+[748.0s] of the ROS graph,
+[749.0s] and again,
+[750.0s] we get,
+[751.0s] another attraction.
+[752.0s] So,
+[753.0s] in 2024,
+[754.0s] Open Robotics,
+[755.0s] asked,
+[756.0s] made a survey,
+[757.0s] amongst all the users,
+[758.0s] to,
+[759.0s] check,
+[760.0s] if there are some interest,
+[761.0s] for an alternative,
+[762.0s] middleware,
+[763.0s] to DDS.
+[764.0s] And,
+[765.0s] actually,
+[766.0s] the user,
+[767.0s] who,
+[768.0s] revisited,
+[769.0s] Zeno,
+[770.0s] as an alternative,
+[771.0s] to DDS.
+[772.0s] So,
+[773.0s] in 2025,
+[774.0s] we developed,
+[775.0s] in collaboration,
+[776.0s] with Open Robotics,
+[777.0s] with Intrinsic,
+[778.0s] and Zetascale,
+[779.0s] we developed,
+[780.0s] RMW Zeno,
+[781.0s] which is now,
+[782.0s] Tier 1,
+[783.0s] for Kilted Caillou,
+[784.0s] which is,
+[785.0s] the ROS release,
+[786.0s] from last year.
+[787.0s] So,
+[788.0s] what is,
+[789.0s] RMW Zeno?
+[790.0s] RMW,
+[791.0s] ROS middleware.
+[792.0s] So,
+[793.0s] actually,
+[794.0s] middleware,
+[795.0s] which is,
+[796.0s] at the head,
+[797.0s] the curve,
+[798.0s] of ROS,
+[799.0s] ROS has a layer architecture,
+[800.0s] at the bottom,
+[801.0s] you have different middleware,
+[802.0s] so,
+[803.0s] different DDS,
+[804.0s] possible DDS implementation,
+[805.0s] and now,
+[806.0s] Zeno,
+[807.0s] as an alternative.
+[808.0s] The RMW layer,
+[809.0s] itself,
+[810.0s] implements basic primitives,
+[811.0s] PubSub,
+[812.0s] Services,
+[813.0s] Discovery.
+[814.0s] Then,
+[815.0s] on an upper layer,
+[816.0s] you have the SCL layer,
+[817.0s] which implements,
+[818.0s] higher level primitives,
+[819.0s] Actions,
+[820.0s] Parameters,
+[821.0s] console logging,
+[822.0s] and then,
+[823.0s] on top,
+[824.0s] you have different APIs,
+[825.0s] C,
+[826.0s] C++,
+[827.0s] Python,
+[828.0s] Java,
+[829.0s] Rust,
+[830.0s] now,
+[831.0s] and they implement something,
+[832.0s] or what is specific to the language,
+[833.0s] like,
+[834.0s] the execution model,
+[835.0s] with running models,
+[836.0s] typed,
+[837.0s] typed adaptation,
+[838.0s] or,
+[839.0s] you know,
+[840.0s] also,
+[841.0s] in-trap process communication,
+[842.0s] so,
+[843.0s] just,
+[844.0s] bypass of middleware,
+[845.0s] for,
+[846.0s] for lower latency.
+[847.0s] So,
+[848.0s] this implementation,
+[849.0s] is quite,
+[850.0s] let's say,
+[851.0s] it's modular,
+[852.0s] but,
+[853.0s] it,
+[854.0s] it brings some,
+[855.0s] some heaviness.
+[856.0s] And,
+[857.0s] then,
+[858.0s] at the SCL,
+[859.0s] we reflect on,
+[860.0s] what can we improve in this?
+[861.0s] And,
+[862.0s] we,
+[863.0s] started,
+[864.0s] ROS.
+[865.0s] So,
+[866.0s] how about,
+[867.0s] a pure,
+[868.0s] ROS stack,
+[869.0s] for ROS?
+[870.0s] I mean,
+[871.0s] if you look at,
+[872.0s] the,
+[873.0s] RCLRS,
+[874.0s] the,
+[875.0s] Rust API for ROS,
+[876.0s] is developed in Rust,
+[877.0s] but you have,
+[878.0s] across the FFI,
+[879.0s] to go to the,
+[880.0s] on Zeno,
+[881.0s] you,
+[882.0s] cross,
+[883.0s] again,
+[884.0s] back,
+[885.0s] the FFI,
+[886.0s] to go to,
+[887.0s] Rust,
+[888.0s] core implementation of Zeno.
+[889.0s] It doesn't,
+[890.0s] it's really,
+[891.0s] well,
+[892.0s] it's not really,
+[893.0s] effective.
+[894.0s] So,
+[895.0s] the question is,
+[896.0s] what if we can,
+[897.0s] reimplement,
+[898.0s] all the stack,
+[899.0s] in Rust,
+[900.0s] directly on top of Zeno?
+[901.0s] And,
+[902.0s] for,
+[903.0s] user application,
+[904.0s] to,
+[905.0s] to be developed in Rust,
+[906.0s] and,
+[907.0s] all interoperable,
+[908.0s] with,
+[909.0s] the,
+[910.0s] the,
+[911.0s] the Rutil.
+[912.0s] That's,
+[913.0s] the goal,
+[914.0s] of,
+[915.0s] Roset.
+[916.0s] So,
+[917.0s] here,
+[918.0s] you have,
+[919.0s] the,
+[920.0s] GitHub repository,
+[921.0s] of the project,
+[922.0s] which is open source,
+[923.0s] hosted by,
+[924.0s] by Zetascal Labs.
+[925.0s] It's,
+[926.0s] 100%,
+[927.0s] rost,
+[928.0s] so,
+[929.0s] you just,
+[930.0s] like,
+[931.0s] have a book,
+[932.0s] and,
+[933.0s] it will,
+[934.0s] make and run on,
+[935.0s] on your platform.
+[936.0s] We,
+[937.0s] leveraged,
+[938.0s] of sub services action graph discovery no host dependencies at all so it means you don't need
+[945.0s] to install host to build rosette or to build your robotic application you just run cargo build and
+[951.6s] it's fully interoperable with lmw 10 and interoperable with all the distribution humble
+[958.1s] jc kilted and medical we are working for the next release in the medical list
+[963.5s] but also an onset because for instance we support alternative encoding like photobook
+[974.2s] the epi is ergonomic you can see here we use a builder pattern so all the options
+[979.9s] the qs are optional you can just go with default but you can also add more more
+[988.3s] more configuration and we can add in the future results breaking the backward compatibility
+[993.5s] the patterns we support are various we support passing and safe pattern for the publications
+[1001.8s] for the subscription we support callback or calling style right
+[1006.1s] sometimes you want your subscriber to consume the received data at its own pace and not
+[1015.4s] not being penalized by some callback which is taking the threat
+[1022.7s] but also
+[1023.5s] we implemented a new code generator in rust so you know that in ross you can define all your
+[1030.5s] message typed in with dot message fail or dot sre fail and there is a full python with c
+[1039.2s] compilation chain to generate generate the titan scene first we'll reimplement this in the know in
+[1045.4s] rust not again not depend on the ross environment and also to include all the ross command
+[1053.5s] types means you don't need to upload all the common types that are already included in the
+[1058.7s] compiler it can pass messages sre file and we made it such it can import different encoding
+[1067.0s] because we know cdr encoding might not be the most optimal one cdr is the one used by default
+[1072.6s] like bds so by ross2 sometimes you may want to switch to another more effective encoding like
+[1079.4s] protoverb or seaborg or whatever encoding you want
+[1084.0s] it will you will not be compatible with the core of course of course but for your purpose for
+[1090.7s] some specific topics it might be useful to switch to another another
+[1097.5s] we also can open the possibility to mixed memory message so for instance in a point cloud
+[1105.0s] definition that's the message definition in us you have the raw data which is only a
+[1109.8s] vector of bytes but you have a lot of metadata like the
+[1113.5s] with some parameters and fields and so on, but usually you would like to work in a GPU
+[1125.5s] memory on the raw data, on the data buffer, so you might want to have your data sitting
+[1132.5s] in two parts of the memory, the CPU memory for the metadata and the GPU memory for the
+[1138.5s] raw data. And Xeno allows this. It means you can define a shared memory buffer, copy the
+[1147.5s] data, the raw data in your shared memory buffer, or maybe use a camera or the lidar directly
+[1152.5s] right in shared memory for your GPU, but still you can wrap it in a single structure which
+[1159.5s] has a mix of CPU memory and shared memory. And of course, when transmitted, the GPU memory
+[1168.5s] will decide if the subscriber is also in the same shared memory domain, the data will
+[1173.5s] be kept in shared memory. If the subscriber is remote, Xeno will automatically copy the
+[1178.5s] raw data from shared memory to an IO buffer to be sent over the wire. So it's fully transparent
+[1183.5s] for your application.
+[1187.5s] Okay, but from a pure Rust stack, what can we do better? We can also define some bindings
+[1194.5s] on top of Rust, like Python or GUI API.
+[1198.5s] Python is similar to the RCL API from ROS, but it's actually more effective to be directly
+[1207.5s] binded to Rust. And you will see in the performance result that it brings some better latency.
+[1216.5s] But you can also open to other languages. Go doesn't exist in ROS. There is a project
+[1223.5s] that I think is not very well maintained.
+[1225.5s] So recently we implemented
+[1227.5s] a
+[1228.5s] new Go API on top of ROS Z, so it means the user cannot develop applications in Go for ROS.
+[1235.5s] So here are the latency results you get with ROS Z.
+[1239.5s] First column is RCL CPP based on rmw0, so it's ROS stack.
+[1245.5s] RCL RS, the second column is Rust over ROS, or rmw0.
+[1251.5s] In the middle, in the third column, you have ROS Z in Rust.
+[1257.5s] The column number four is RCL PI in ROS, on top of rmw0.
+[1264.5s] And the last one is ROS Z PI, so Python and ROS Z.
+[1268.5s] And you can see already the benefit of latency. There is still some jitter to be improved.
+[1274.5s] So there is initial results I show here, so we can also improve all those results, the performances.
+[1282.5s] But for very big data, for big data like eight megabytes,
+[1286.5s] we clearly see the benefit of a pure ROS stack based on the content.
+[1293.5s] OK.
+[1295.5s] Conclusion.
+[1297.5s] Zeno is already an official middleware supported in ROS 2.
+[1302.5s] It's tier one. It's maintained by Open Robotics and Zetascale.
+[1306.5s] It's already used in a lot of different robots, like here we can see the textory robot,
+[1310.5s] which is a warehouse robot using rmw0.
+[1315.5s] Pico ROS is another project, a very nice project based on Zeno Pico.
+[1318.5s] So it's just a thin wrapper around Zeno Pico, compatible with ROS.
+[1324.5s] You can implement some sort using Zeno Pico connected to Serial and directly exchanging with ROS.
+[1331.5s] And beside ROS, there is a growing ecosystem for robotic, which is leveraging Zeno, like DORA.
+[1338.5s] DORA is a Dataflow framework for robotic, which is using Zeno also.
+[1343.5s] Zeno shared memory and Zeno...
+[1345.5s] Copper is another very nice ROS framework, which is focused on data determinism and no jitter.
+[1354.5s] But for the bridging, to bridge to external communication, it also can leverage Zeno.
+[1359.5s] OpenMine is a framework leveraging both Zeno and Cyclone DDS.
+[1365.5s] And Cerulean is also a startup creating a new framework based on Zeno and IsoRx.
+[1371.5s] And with ROS Z, we are going one step further.
+[1375.5s] With a full ROS stack, which supports ROS 2, but which can also support other language binding.
+[1385.5s] And the goal here is also to enhance ROS with alternative encoding, with new improvements that are not easy to develop in ROS core.
+[1397.5s] And to get also lower latency.
+[1400.5s] And I think, in my opinion, it's also an easy way for your application.
+[1405.5s] If using Zeno in other robotic framework to bridge with ROS 2.
+[1409.5s] Because you just use Zeno, ROS Z, which has all the ROS primitives.
+[1414.5s] And you can bridge your own Zeno application using the same key expression.
+[1419.5s] And that's quite easy.
+[1422.5s] Just another announcement.
+[1424.5s] This project, Zeno, has been funded by different European projects.
+[1431.5s] And here are all the set of projects we are working with.
+[1435.5s] At Zetascale.
+[1437.5s] A lot of them are related to automotive.
+[1439.5s] Because Zeno is also used a lot in automotive.
+[1442.5s] We are also part of Eclipse SDV working group, for instance.
+[1450.5s] And that's it. Thank you.

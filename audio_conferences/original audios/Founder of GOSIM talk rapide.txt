@@ -1,0 +1,62 @@
+[0.0s] We are not just upgrading software, we are rewriting how work gets done.
+[10.0s] CSDN is the largest developer community in China. We have 53 million developers.
+[19.0s] But the developers' fundamentals are changed.
+[22.0s] So, we build AtomGit. It's not just a GitHub app native, but as a platform for the aging era.
+[36.0s] Where code models and agents can work together and is open.
+[44.0s] On this example, BLN has just mentioned.
+[48.0s] In the past, building a billion-dollar developer tools
+[52.0s] required thousands of engineers and more than a decade.
+[57.0s] But now, teams of less than 20, less than one year, can reach the same scale.
+[65.0s] Why? Because AI is no longer assisting developers.
+[71.0s] It is becoming the developer itself.
+[74.0s] This is a productivity explosion.
+[78.0s] So, let me give my thoughts.
+[82.0s] In my example, we built AtomCode from zero to a working system.
+[89.0s] It's an additive to cloud code.
+[92.0s] In just 28 days, one engineer writes 40,000 lines of Rust code.
+[102.0s] But he doesn't know Rust.
+[107.0s] And another.
+[109.0s] This is another.
+[110.0s] The software agents now come from software.
+[115.0s] They want hardware.
+[120.0s] They need a new interface.
+[122.0s] So, we built Xiaohong.
+[125.0s] And here's the amazing part.
+[127.0s] This cheap and developed board,
+[130.0s] and together, the cost is less than $10.
+[135.0s] You can turn almost any physical device,
+[138.0s] into an intelligent agent,
+[141.0s] with less than $10.
+[144.0s] So, let's, we call it,
+[146.0s] everything becomes programmable.
+[150.0s] Because intelligence becomes cheap.
+[156.0s] And the agent error,
+[157.0s] let's say the Intel agent stack,
+[161.0s] open source has caught up at every level.
+[165.0s] The real battlefield is the
+[167.0s] ultra switching now.
+[169.0s] The standards are still in the early stage.
+[173.0s] Whoever defends them,
+[175.0s] will win this year.
+[179.0s] This is not competition.
+[181.0s] This is convergence.
+[184.0s] Europos brings foundation and theory.
+[187.0s] China brings scale and speed.
+[190.0s] And the global ecosystem brings standards.
+[194.0s] We don't compete.
+[195.0s] We complement each other.
+[197.0s] Open source has no country.
+[200.0s] But laws have changed.
+[202.0s] The agent does the answer.
+[203.0s] They act.
+[204.0s] So, we need trust.
+[208.0s] Audit, boundary, accountability.
+[212.0s] In the agent level,
+[214.0s] trust is the new infrastructure.
+[219.0s] So, here is my invitation.
+[221.0s] And we can call it open token.
+[225.0s] Open source.
+[226.0s] Open source is open token.
+[228.0s] So, we can build together.
+[231.0s] Make autonomous intelligence trustworthy together.
+[237.0s] Thank you.
